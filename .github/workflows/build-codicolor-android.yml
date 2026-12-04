@@ -39,8 +39,7 @@ jobs:
         run: |
           flet build apk \
             --project "CODICOLOR" \
-            --org "com.codigoescondido19" \
-            --icon assets/icon.png
+            --org "com.codigoescondido19"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

@@ -33,8 +33,7 @@ jobs:
         run: |
           flet build windows `
             --project "CODICOLOR" `
-            --org "com.codigoescondido19" `
-            --icon assets/icon.png
+            --org "com.codigoescondido19"
 
       - name: Zip Windows build
         run: Compress-Archive -Path build\windows\* -DestinationPath codicolor-windows.zip
