@@ -25,6 +25,8 @@ from ui.sonidos import reproducir_resultado_8
 from ui.tema import (
     BLANCO,
     MARRON,
+    VERDE,
+    NARANJA,
     ROJO,
     PERLA_BORDE,
     PERLA_PANEL,
@@ -248,6 +250,7 @@ class AnalizadorColoresView:
         )
 
     def _panel_entrada(self):
+        _btn = ft.ButtonStyle
         controles = ft.Row(
             wrap=True,
             spacing=8,
@@ -255,14 +258,26 @@ class AnalizadorColoresView:
             alignment=ft.MainAxisAlignment.END,
             vertical_alignment=ft.CrossAxisAlignment.CENTER,
             controls=[
-                ft.ElevatedButton("Texto", icon=ft.Icons.TEXT_FIELDS, on_click=self.abrir_texto),
-                ft.OutlinedButton("Fecha de Nacimiento", icon=ft.Icons.CAKE, on_click=self.abrir_fecha),
-                ft.OutlinedButton("Importar", icon=ft.Icons.DOWNLOAD, on_click=self.abrir_importar),
-                ft.OutlinedButton("Diccionarios / Comparar", icon=ft.Icons.COMPARE_ARROWS, on_click=self.abrir_diccionarios),
-                ft.IconButton(icon=ft.Icons.CLEAR, tooltip="Limpiar análisis", on_click=self.limpiar),
-                ft.IconButton(icon=ft.Icons.ZOOM_OUT, tooltip="Achicar vista", on_click=lambda e: self._cambiar_escala(-0.08)),
+                ft.ElevatedButton(
+                    "Texto", icon=ft.Icons.TEXT_FIELDS, on_click=self.abrir_texto,
+                    style=ft.ButtonStyle(bgcolor=PURPURA_IOS, color=BLANCO, shape=ft.RoundedRectangleBorder(radius=12)),
+                ),
+                ft.ElevatedButton(
+                    "Fecha de Nacimiento", icon=ft.Icons.CAKE, on_click=self.abrir_fecha,
+                    style=ft.ButtonStyle(bgcolor=NARANJA, color=BLANCO, shape=ft.RoundedRectangleBorder(radius=12)),
+                ),
+                ft.ElevatedButton(
+                    "Importar", icon=ft.Icons.DOWNLOAD, on_click=self.abrir_importar,
+                    style=ft.ButtonStyle(bgcolor=VERDE, color=BLANCO, shape=ft.RoundedRectangleBorder(radius=12)),
+                ),
+                ft.ElevatedButton(
+                    "Diccionarios / Comparar", icon=ft.Icons.COMPARE_ARROWS, on_click=self.abrir_diccionarios,
+                    style=ft.ButtonStyle(bgcolor=MARRON, color=BLANCO, shape=ft.RoundedRectangleBorder(radius=12)),
+                ),
+                ft.IconButton(icon=ft.Icons.CLEAR, tooltip="Limpiar análisis", on_click=self.limpiar, icon_color=ROJO),
+                ft.IconButton(icon=ft.Icons.ZOOM_OUT, tooltip="Achicar vista", on_click=lambda e: self._cambiar_escala(-0.08), icon_color=TEXTO_SECUNDARIO),
                 ft.Text(f"{int(self.escala_vista * 100)}%", size=12, weight=ft.FontWeight.BOLD, color=TEXTO_SECUNDARIO),
-                ft.IconButton(icon=ft.Icons.ZOOM_IN, tooltip="Agrandar vista", on_click=lambda e: self._cambiar_escala(0.08)),
+                ft.IconButton(icon=ft.Icons.ZOOM_IN, tooltip="Agrandar vista", on_click=lambda e: self._cambiar_escala(0.08), icon_color=TEXTO_SECUNDARIO),
             ],
         )
 
