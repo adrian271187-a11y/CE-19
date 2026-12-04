@@ -25,7 +25,7 @@ from ui.sonidos import reproducir_resultado_8
 from ui.tema import (
     BLANCO,
     MARRON,
-    NEGRO,
+    ROJO,
     PERLA_BORDE,
     PERLA_PANEL,
     PERLA_PURPURA,
@@ -105,7 +105,7 @@ class AnalizadorColoresView:
             max_lines=8,
             border_radius=18,
             filled=True,
-            bgcolor="#FCFAFF",
+            bgcolor=SUPERFICIE_PERLADA,
             border_color=PERLA_BORDE,
             focused_border_color=PURPURA_IOS,
             on_focus=lambda e: self._preparar_entrada_texto(e.control),
@@ -207,7 +207,7 @@ class AnalizadorColoresView:
     def _panel_suave(self, content, padding=12):
         return ft.Container(
             padding=padding,
-            bgcolor=ft.Colors.with_opacity(0.90, BLANCO),
+            bgcolor=SUPERFICIE_PERLADA,
             border=ft.Border.all(1, PERLA_BORDE),
             border_radius=18,
             shadow=sombra_suave(0.035, 12, 0, 4),
@@ -309,7 +309,7 @@ class AnalizadorColoresView:
             border_radius=14,
             filled=True,
             autofocus=True,
-            bgcolor="#FCFAFF",
+            bgcolor=SUPERFICIE_PERLADA,
             border_color=PERLA_BORDE,
             focused_border_color=PURPURA_IOS,
         )
@@ -387,7 +387,7 @@ class AnalizadorColoresView:
         ]
         return ft.Container(
             padding=10,
-            bgcolor=ft.Colors.with_opacity(0.90, BLANCO),
+            bgcolor=SUPERFICIE_PERLADA,
             border=ft.Border.all(1, PERLA_BORDE),
             border_radius=18,
             shadow=sombra_suave(0.035, 12, 0, 4),
@@ -414,7 +414,7 @@ class AnalizadorColoresView:
         return ft.Container(
             expand=True,
             padding=4,
-            bgcolor=ft.Colors.with_opacity(0.93, BLANCO),
+            bgcolor=SUPERFICIE_PERLADA,
             border=ft.Border.all(1, PERLA_BORDE),
             border_radius=10,
             content=self.panel_resultado,
@@ -432,7 +432,7 @@ class AnalizadorColoresView:
         )
 
     def _chip_color(self, numero, nombre, hex_color, compacto=False):
-        borde = ft.Border.all(1.4, MARRON) if numero == 9 else ft.Border.all(1, ft.Colors.GREY_400)
+        borde = ft.Border.all(1.4, MARRON) if numero == 9 else ft.Border.all(1, PERLA_BORDE)
         return ft.Container(
             padding=ft.Padding(left=7, top=4, right=7, bottom=4),
             bgcolor=hex_color,
@@ -453,10 +453,10 @@ class AnalizadorColoresView:
             try:
                 rojo, verde, azul = (int(color[indice:indice + 2], 16) for indice in (0, 2, 4))
                 luminancia = (rojo * 299 + verde * 587 + azul * 114) / 1000
-                return NEGRO if luminancia >= 155 else BLANCO
+                return TEXTO_PRINCIPAL if luminancia >= 155 else BLANCO
             except ValueError:
                 pass
-        return NEGRO
+        return TEXTO_PRINCIPAL
 
     def _actualizar_importador(self, e=None):
         libro = self.libro_biblia.value or (self.libros[0] if self.libros else "")
@@ -585,7 +585,7 @@ class AnalizadorColoresView:
             label=item["nombre"], value=item["id"] in self.diccionarios_seleccionados,
             data=item["id"],
         ) for item in disponibles]
-        aviso = ft.Text("", color=ft.Colors.RED)
+        aviso = ft.Text("", color=ROJO)
 
         def aplicar(e):
             seleccion = [opcion.data for opcion in opciones if opcion.value]
@@ -747,7 +747,7 @@ class AnalizadorColoresView:
 
         return ft.Container(
             padding=self._tam(10, 6),
-            bgcolor="#FFFFFF",
+            bgcolor=SUPERFICIE_PERLADA,
             border=ft.Border.all(1, PERLA_BORDE),
             border_radius=10,
             content=ft.Row(
@@ -802,7 +802,7 @@ class AnalizadorColoresView:
         return ft.Container(
             width=ancho_grupo,
             padding=self._tam(8, 5),
-            bgcolor="#FCFAFF",
+            bgcolor=SUPERFICIE_PERLADA,
             border=ft.Border.all(1, PERLA_BORDE),
             border_radius=10,
             content=ft.Column(
@@ -842,7 +842,7 @@ class AnalizadorColoresView:
         return ft.Container(
             width=ancho,
             padding=self._tam(5, 3),
-            bgcolor="#FCFAFF",
+            bgcolor=SUPERFICIE_PERLADA,
             border=ft.Border.all(1, PERLA_BORDE),
             border_radius=8,
             content=ft.Column(
@@ -855,7 +855,7 @@ class AnalizadorColoresView:
                         height=self._tam(34, 23),
                         alignment=ft.Alignment(0, 0),
                         bgcolor=color_hex,
-                        border=ft.Border.all(1.5, MARRON) if reducido == 9 else ft.Border.all(1, ft.Colors.WHITE),
+                        border=ft.Border.all(1.5, MARRON) if reducido == 9 else ft.Border.all(1, PERLA_BORDE),
                         border_radius=5,
                         content=ft.Text(item.get("letra", ""), size=self._tam(15, 10), weight=ft.FontWeight.BOLD, color=self._texto_contraste(color_hex)),
                     ),
@@ -876,7 +876,7 @@ class AnalizadorColoresView:
                                 width=self._tam(19, 12),
                                 height=self._tam(19, 12),
                                 bgcolor=d["hex"],
-                                border=ft.Border.all(1.4, MARRON) if d["digito"] == 9 else ft.Border.all(1, ft.Colors.GREY_400),
+                                border=ft.Border.all(1.4, MARRON) if d["digito"] == 9 else ft.Border.all(1, PERLA_BORDE),
                             )
                             for d in digitos
                         ],
@@ -887,7 +887,7 @@ class AnalizadorColoresView:
                         visible=tiene_reduccion,
                         alignment=ft.Alignment(0, 0),
                         bgcolor=color_hex,
-                        border=ft.Border.all(1.4, MARRON) if reducido == 9 else ft.Border.all(1, ft.Colors.GREY_400),
+                        border=ft.Border.all(1.4, MARRON) if reducido == 9 else ft.Border.all(1, PERLA_BORDE),
                         content=ft.Text(str(reducido), size=self._tam(12, 8), weight=ft.FontWeight.BOLD, color=self._texto_contraste(color_hex)),
                     ),
                 ],
@@ -922,14 +922,14 @@ class AnalizadorColoresView:
         return ft.Container(
             padding=self._tam(12, 7),
             bgcolor=PERLA_PANEL,
-            border=ft.Border.all(1.4, NEGRO),
-            border_radius=12,
+            border=ft.Border.all(1, PERLA_BORDE),
+            border_radius=14,
             content=ft.Column(
                 tight=True,
                 horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                 spacing=self._tam(11, 5),
                 controls=[
-                    ft.Text(titulo, size=self._tam(14, 10), weight=ft.FontWeight.BOLD, color=TEXTO_PRINCIPAL),
+                    ft.Text(titulo, size=self._tam(14, 10), weight=ft.FontWeight.BOLD, color=PURPURA_IOS),
                     *controles,
                 ],
             ),
@@ -1091,7 +1091,7 @@ class AnalizadorColoresView:
             spacing=0,
             controls=[
                 self._fila_suma_sin_resultado(total_suma_de_sumas),
-                ft.Text("=", size=self._tam(14, 10), weight=ft.FontWeight.BOLD, color=NEGRO),
+                ft.Text("=", size=self._tam(14, 10), weight=ft.FontWeight.BOLD, color=TEXTO_PRINCIPAL),
                 self._cuadro_digito(resultado_suma_de_sumas),
             ],
         )
@@ -1141,7 +1141,7 @@ class AnalizadorColoresView:
         )
 
     def _signo_operacion(self, signo, tamano=20):
-        return ft.Text(signo, size=self._tam(tamano, 10), weight=ft.FontWeight.BOLD, color=NEGRO)
+        return ft.Text(signo, size=self._tam(tamano, 10), weight=ft.FontWeight.BOLD, color=TEXTO_PRINCIPAL)
 
     @staticmethod
     def _color_reduccion(valor):
@@ -1268,43 +1268,12 @@ class AnalizadorColoresView:
         if not self.resultado:
             self._snack("Primero realiza un análisis.")
             return
-
-        completo = ft.Checkbox(
-            label="PDF completo: todos los diccionarios seleccionados",
-            value=len(self.resultados_comparacion) > 1,
-            visible=len(self.resultados_comparacion) > 1,
-        )
-
-        def cerrar(ev=None):
-            cerrar_dialogo(self.page, dialog)
-
-        def elegir(formato):
-            cerrar()
-            self.descargar_pdf_resultado(formato=formato, completo=bool(completo.value))
-
-        dialog = ft.AlertDialog(
-            modal=True,
-            title=ft.Text("Formato del PDF"),
-            content=ft.Column(
-                tight=True,
-                spacing=10,
-                controls=[
-                    completo,
-                    ft.ElevatedButton(
-                        "Vista para PC",
-                        icon=ft.Icons.DESKTOP_WINDOWS,
-                        on_click=lambda ev: elegir("pc"),
-                    ),
-                    ft.OutlinedButton(
-                        "Vista para celular",
-                        icon=ft.Icons.SMARTPHONE,
-                        on_click=lambda ev: elegir("celular"),
-                    ),
-                ],
-            ),
-            actions=[ft.TextButton("Cancelar", on_click=cerrar)],
-        )
-        mostrar_dialogo(self.page, dialog)
+        # Detectar plataforma para elegir formato adecuado automáticamente
+        plataforma = getattr(self.page, "platform", None)
+        es_movil = plataforma in (ft.PagePlatform.ANDROID, ft.PagePlatform.IOS)
+        formato = "celular" if es_movil else "pc"
+        completo = len(self.resultados_comparacion) > 1
+        self.descargar_pdf_resultado(formato=formato, completo=completo)
 
     def descargar_pdf_resultado(self, e=None, formato="pc", completo=False):
         if not self.resultado:
@@ -1764,29 +1733,113 @@ class AnalizadorColoresView:
         import datetime
         anio_actual = datetime.date.today().year
 
-        self._dd = ft.Dropdown(label="Día",  width=90,  options=[ft.dropdown.Option(str(d)) for d in range(1, 32)])
-        self._mm = ft.Dropdown(label="Mes",  width=90,  options=[ft.dropdown.Option(str(m)) for m in range(1, 13)])
-        self._aa = ft.Dropdown(label="Año",  width=120, options=[ft.dropdown.Option(str(y)) for y in range(anio_actual, 1899, -1)])
+        MESES = [
+            "01 — Enero", "02 — Febrero", "03 — Marzo", "04 — Abril",
+            "05 — Mayo", "06 — Junio", "07 — Julio", "08 — Agosto",
+            "09 — Septiembre", "10 — Octubre", "11 — Noviembre", "12 — Diciembre",
+        ]
+        self._dd = ft.Dropdown(
+            label="Día",
+            hint_text="Día",
+            border_color=PERLA_BORDE,
+            focused_border_color=PURPURA_IOS,
+            border_radius=12,
+            filled=True,
+            bgcolor=SUPERFICIE_PERLADA,
+            options=[ft.dropdown.Option(key=str(d), text=f"{d:02d}") for d in range(1, 32)],
+        )
+        self._mm = ft.Dropdown(
+            label="Mes",
+            hint_text="Mes",
+            border_color=PERLA_BORDE,
+            focused_border_color=PURPURA_IOS,
+            border_radius=12,
+            filled=True,
+            bgcolor=SUPERFICIE_PERLADA,
+            options=[ft.dropdown.Option(key=str(i + 1), text=MESES[i]) for i in range(12)],
+        )
+        self._aa = ft.TextField(
+            label="Año",
+            hint_text="Ej: 1990",
+            keyboard_type=ft.KeyboardType.NUMBER,
+            max_length=4,
+            border_color=PERLA_BORDE,
+            focused_border_color=PURPURA_IOS,
+            border_radius=12,
+            filled=True,
+            bgcolor=SUPERFICIE_PERLADA,
+        )
+
+        error_txt = ft.Text("", color=ROJO, size=12)
 
         def cerrar(ev=None):
             cerrar_dialogo(self.page, dialog)
 
         def aceptar(ev=None):
-            if not (self._dd.value and self._mm.value and self._aa.value):
+            d = self._dd.value
+            m = self._mm.value
+            a = (self._aa.value or "").strip()
+            if not (d and m and a and len(a) == 4 and a.isdigit()):
+                error_txt.value = "Completa todos los campos correctamente."
+                error_txt.update()
                 return
             cerrar()
             self.analizar_fecha()
 
         dialog = ft.AlertDialog(
             modal=True,
-            title=ft.Text("Fecha de Nacimiento"),
+            title=ft.Row(
+                tight=True,
+                spacing=10,
+                controls=[
+                    ft.Icon(ft.Icons.CAKE, color=PURPURA_IOS, size=22),
+                    ft.Text("Fecha de Nacimiento", weight=ft.FontWeight.BOLD, color=TEXTO_PRINCIPAL),
+                ],
+            ),
             content=ft.Container(
-                width=340,
-                content=ft.Row([self._dd, self._mm, self._aa], spacing=8),
+                width=360,
+                padding=ft.padding.only(top=8, bottom=4),
+                content=ft.Column(
+                    tight=True,
+                    spacing=14,
+                    controls=[
+                        ft.Text(
+                            "Ingresa tu fecha de nacimiento para descubrir tus colores",
+                            size=13,
+                            color=TEXTO_SECUNDARIO,
+                        ),
+                        ft.Container(
+                            bgcolor=PERLA_PANEL,
+                            border=ft.Border.all(1, PERLA_BORDE),
+                            border_radius=14,
+                            padding=ft.padding.all(14),
+                            content=ft.Column(
+                                tight=True,
+                                spacing=12,
+                                controls=[
+                                    ft.Row(
+                                        spacing=10,
+                                        controls=[
+                                            ft.Container(expand=1, content=self._dd),
+                                            ft.Container(expand=2, content=self._mm),
+                                        ],
+                                    ),
+                                    self._aa,
+                                ],
+                            ),
+                        ),
+                        error_txt,
+                    ],
+                ),
             ),
             actions=[
                 ft.TextButton("Cancelar", on_click=cerrar),
-                ft.ElevatedButton("Analizar", icon=ft.Icons.AUTO_AWESOME, on_click=aceptar),
+                ft.ElevatedButton(
+                    "Analizar",
+                    icon=ft.Icons.AUTO_AWESOME,
+                    on_click=aceptar,
+                    style=ft.ButtonStyle(bgcolor=PURPURA_IOS, color=BLANCO),
+                ),
             ],
             actions_alignment=ft.MainAxisAlignment.END,
         )
@@ -1830,6 +1883,7 @@ class AnalizadorColoresView:
 
     def _render_resultado_fecha(self, resultado):
         fecha_str = resultado["fecha_str"]
+
         chips = ft.Row(
             wrap=True,
             spacing=10,
@@ -1841,11 +1895,46 @@ class AnalizadorColoresView:
                 self._chip_color_fecha("Color de Vida", resultado["vida"]),
             ],
         )
-        dialog = ft.AlertDialog(
-            modal=True,
-            title=ft.Text(f"Fecha: {fecha_str}"),
-            content=ft.Container(width=360, content=chips),
-            actions=[ft.TextButton("Cerrar", on_click=lambda e: cerrar_dialogo(self.page, dialog))],
-            actions_alignment=ft.MainAxisAlignment.END,
+
+        encabezado = ft.Container(
+            padding=12,
+            bgcolor=PERLA_PANEL,
+            border=ft.Border.all(1, PERLA_BORDE),
+            border_radius=14,
+            content=ft.Column(
+                tight=True,
+                spacing=4,
+                controls=[
+                    ft.Row(
+                        tight=True,
+                        spacing=8,
+                        controls=[
+                            ft.Icon(ft.Icons.CAKE, color=PURPURA_IOS, size=18),
+                            ft.Text("Fecha de Nacimiento", size=13, weight=ft.FontWeight.BOLD, color=TEXTO_SECUNDARIO),
+                        ],
+                    ),
+                    ft.Text(fecha_str, size=22, weight=ft.FontWeight.BOLD, color=TEXTO_PRINCIPAL, selectable=True),
+                ],
+            ),
         )
-        mostrar_dialogo(self.page, dialog)
+
+        panel_chips = ft.Container(
+            padding=12,
+            bgcolor=SUPERFICIE_PERLADA,
+            border=ft.Border.all(1, PERLA_BORDE),
+            border_radius=14,
+            content=ft.Column(
+                tight=True,
+                spacing=10,
+                controls=[
+                    ft.Text("Colores por componente", size=13, weight=ft.FontWeight.BOLD, color=PURPURA_IOS),
+                    chips,
+                ],
+            ),
+        )
+
+        self.panel_resultado.controls.clear()
+        self.panel_resultado.spacing = 10
+        self.panel_resultado.horizontal_alignment = ft.CrossAxisAlignment.STRETCH
+        self.panel_resultado.controls.extend([encabezado, panel_chips])
+        self.page.update()

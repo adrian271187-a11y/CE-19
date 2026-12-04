@@ -1,5 +1,10 @@
 """Sonidos de resultados, compartidos por las vistas de una misma pagina."""
-import flet_audio as fa
+try:
+    import flet_audio as fa
+    _AUDIO_DISPONIBLE = True
+except Exception:
+    fa = None
+    _AUDIO_DISPONIBLE = False
 
 from core.error_logger import registrar_error
 from services.app_config_service import AppConfigService
@@ -13,6 +18,8 @@ def resultado_8_habilitado():
 
 def reproducir_resultado_8(page):
     """Una reproduccion por calculo, sin bucle ni reproductores superpuestos."""
+    if not _AUDIO_DISPONIBLE:
+        return
     try:
         if not resultado_8_habilitado():
             return

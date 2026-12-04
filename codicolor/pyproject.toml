@@ -3,10 +3,12 @@ name = "codicolor"
 version = "1.0"
 dependencies = [
     "flet==0.85.3",
-    "flet-audio==0.85.3",
     "certifi>=2025.1.31",
     "pillow",
 ]
+
+[project.optional-dependencies]
+audio = ["flet-audio==0.85.3"]
 
 [tool.flet]
 product   = "CODICOLOR"
