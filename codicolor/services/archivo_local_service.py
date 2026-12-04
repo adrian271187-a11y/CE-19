@@ -22,7 +22,7 @@ class ArchivoLocalService:
         picker = getattr(page, "_ce19_file_picker", None)
         if picker is None:
             picker = ft.FilePicker()
-            page.services.append(picker)
+            page.overlay.append(picker)
             setattr(page, "_ce19_file_picker", picker)
             try:
                 page.update()

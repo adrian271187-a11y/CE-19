@@ -1,8 +1,19 @@
+import sys
+import traceback
+from pathlib import Path
+
 import flet as ft
-from services.app_config_service import AppConfigService
-from services.app_paths import AppPaths
 from ui.tema import PURPURA_IOS, SUPERFICIE_PERLADA
 from vistas.analizador_colores import AnalizadorColoresView
+
+
+def _log_error(e):
+    try:
+        log_path = Path.home() / "codicolor_error.txt"
+        with open(log_path, "w", encoding="utf-8") as f:
+            f.write(traceback.format_exc())
+    except Exception:
+        pass
 
 
 class RouterMinimal:
@@ -25,25 +36,33 @@ class RouterMinimal:
 
 
 def main(page: ft.Page):
-    page.title = "Codicolor"
-    page.theme_mode = ft.ThemeMode.LIGHT
-    page.bgcolor = SUPERFICIE_PERLADA
-    page.padding = 0
-    page.window.min_width = 360
-    page.window.min_height = 500
+    try:
+        page.title = "Codicolor"
+        page.theme_mode = ft.ThemeMode.LIGHT
+        page.bgcolor = SUPERFICIE_PERLADA
+        page.padding = 0
+        page.window.min_width = 360
+        page.window.min_height = 500
 
-    router = RouterMinimal(page)
-    vista = AnalizadorColoresView(page, router)
-    router._vista = vista
+        router = RouterMinimal(page)
+        vista = AnalizadorColoresView(page, router)
+        router._vista = vista
 
-    root = ft.Container(
-        expand=True,
-        clip_behavior=ft.ClipBehavior.HARD_EDGE,
-        content=vista.obtener_vista(),
-    )
-    router._root = root
-    page.add(root)
+        root = ft.Container(
+            expand=True,
+            clip_behavior=ft.ClipBehavior.HARD_EDGE,
+            content=vista.obtener_vista(),
+        )
+        router._root = root
+        page.add(root)
+    except Exception as e:
+        _log_error(e)
+        page.add(ft.Text(f"Error al iniciar: {e}", color="red"))
+        page.update()
 
 
 if __name__ == "__main__":
-    ft.run(main, assets_dir="assets", name="Codicolor")
+    try:
+        ft.run(main, assets_dir="assets", name="Codicolor")
+    except Exception as e:
+        _log_error(e)
