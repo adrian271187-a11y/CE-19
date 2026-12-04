@@ -56,7 +56,7 @@ jobs:
         with:
           tag_name: codicolor-latest
           name: "Codicolor — Latest Build"
-          prerelease: true
+          prerelease: false
           files: codicolor/build/apk/*.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

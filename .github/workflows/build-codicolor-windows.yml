@@ -63,7 +63,7 @@ jobs:
         with:
           tag_name: codicolor-latest
           name: "Codicolor — Latest Build"
-          prerelease: true
+          prerelease: false
           files: codicolor/codicolor-windows.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
