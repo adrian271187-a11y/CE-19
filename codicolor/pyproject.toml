@@ -1,0 +1,14 @@
+[project]
+name = "codicolor"
+version = "1.0"
+dependencies = [
+    "flet==0.85.3",
+    "flet-audio==0.85.3",
+    "certifi>=2025.1.31",
+    "pillow",
+]
+
+[tool.flet]
+product      = "CODICOLOR"
+bundle_id    = "com.codigoescondido19.codicolor"
+icon         = "assets/icon.png"
