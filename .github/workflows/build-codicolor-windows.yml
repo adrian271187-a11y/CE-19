@@ -2,6 +2,7 @@ name: Build Codicolor Windows
 
 on:
   push:
+    branches: [main, master]
     tags:
       - "codicolor-*"
   workflow_dispatch:
@@ -45,17 +46,18 @@ jobs:
       - name: Zip Windows build
         run: Compress-Archive -Path build\windows\* -DestinationPath codicolor-windows.zip
 
-      - name: Upload Windows build
+      - name: Upload Windows artifact
         uses: actions/upload-artifact@v4
         with:
           name: codicolor-windows
           path: codicolor/codicolor-windows.zip
 
       - name: Release Windows
-        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: codicolor-release
+          tag_name: codicolor-latest
+          name: "Codicolor — Latest Build"
+          prerelease: true
           files: codicolor/codicolor-windows.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

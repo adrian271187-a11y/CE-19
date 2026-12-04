@@ -2,6 +2,7 @@ name: Build Codicolor Android
 
 on:
   push:
+    branches: [main, master]
     tags:
       - "codicolor-*"
   workflow_dispatch:
@@ -41,17 +42,18 @@ jobs:
             --project "CODICOLOR" \
             --org "com.codigoescondido19"
 
-      - name: Upload APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: codicolor-apk
           path: codicolor/build/apk/*.apk
 
       - name: Release APK
-        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: codicolor-release
+          tag_name: codicolor-latest
+          name: "Codicolor — Latest Build"
+          prerelease: true
           files: codicolor/build/apk/*.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
