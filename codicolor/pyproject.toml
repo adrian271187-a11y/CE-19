@@ -9,6 +9,5 @@ dependencies = [
 ]
 
 [tool.flet]
-product      = "CODICOLOR"
-bundle_id    = "com.codigoescondido19.codicolor"
-icon         = "assets/icon.png"
+product   = "CODICOLOR"
+bundle_id = "com.codigoescondido19.codicolor"
