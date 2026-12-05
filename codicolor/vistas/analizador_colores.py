@@ -1818,7 +1818,7 @@ class AnalizadorColoresView:
             ),
             content=ft.Container(
                 width=360,
-                padding=ft.padding.only(top=8, bottom=4),
+                padding=ft.Padding(left=0, top=8, right=0, bottom=4),
                 content=ft.Column(
                     tight=True,
                     spacing=14,
@@ -1832,7 +1832,7 @@ class AnalizadorColoresView:
                             bgcolor=PERLA_PANEL,
                             border=ft.Border.all(1, PERLA_BORDE),
                             border_radius=14,
-                            padding=ft.padding.all(14),
+                            padding=14,
                             content=ft.Column(
                                 tight=True,
                                 spacing=12,
@@ -1883,7 +1883,7 @@ class AnalizadorColoresView:
         return ft.Container(
             bgcolor=hex_color,
             border_radius=12,
-            padding=ft.padding.symmetric(horizontal=14, vertical=8),
+            padding=ft.Padding(left=14, top=8, right=14, bottom=8),
             content=ft.Column(
                 horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                 spacing=2,
