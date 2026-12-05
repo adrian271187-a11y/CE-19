@@ -39,11 +39,31 @@ jobs:
           flutter-version: "3.41.7"
           channel: stable
 
-      - name: Build APK
+      - name: Configure Gradle para reintentos en red
         run: |
-          flet build apk \
-            --project "CODICOLOR" \
-            --org "com.codigoescondido19"
+          mkdir -p ~/.gradle
+          cat >> ~/.gradle/gradle.properties << 'EOF'
+          org.gradle.daemon=false
+          org.gradle.configureondemand=false
+          systemProp.http.connectionTimeout=120000
+          systemProp.http.socketTimeout=120000
+          systemProp.https.connectionTimeout=120000
+          systemProp.https.socketTimeout=120000
+          EOF
+
+      - name: Aceptar licencias Android
+        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+
+      - name: Build APK (con reintentos)
+        run: |
+          for i in 1 2 3; do
+            echo "Intento $i de 3..."
+            flet build apk \
+              --project "CODICOLOR" \
+              --org "com.codigoescondido19" && break
+            echo "Falló el intento $i, esperando 30s antes de reintentar..."
+            sleep 30
+          done
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
