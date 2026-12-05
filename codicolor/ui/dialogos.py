@@ -25,15 +25,14 @@ class DialogManager:
     def mostrar(self, dialogo: ft.AlertDialog, cerrar_al_tocar_fuera=True):
         """Abre un diálogo. Funciona en Android, iOS y Windows con Flet 0.85."""
         dialogo.modal = not cerrar_al_tocar_fuera
-        # Método más confiable en Flet 0.85.x en todas las plataformas
-        try:
-            self.page.dialog = dialogo
-            dialogo.open = True
-            self.page.update()
-            return dialogo
-        except Exception:
-            pass
-        # Fallback: overlay
+        # Flet 0.21+: page.open() es la API correcta
+        if hasattr(self.page, "open"):
+            try:
+                self.page.open(dialogo)
+                return dialogo
+            except Exception:
+                pass
+        # Fallback: overlay (Flet < 0.21)
         try:
             if dialogo not in self.page.overlay:
                 self.page.overlay.append(dialogo)
@@ -45,6 +44,14 @@ class DialogManager:
 
     def cerrar(self, dialogo: ft.AlertDialog | None = None):
         """Cierra el diálogo activo."""
+        # Flet 0.21+: page.close()
+        if hasattr(self.page, "close") and dialogo is not None:
+            try:
+                self.page.close(dialogo)
+                return
+            except Exception:
+                pass
+        # Fallback legacy
         try:
             if dialogo is not None:
                 dialogo.open = False
