@@ -43,27 +43,33 @@ class DialogManager:
         return dialogo
 
     def cerrar(self, dialogo: ft.AlertDialog | None = None):
-        """Cierra el diálogo activo."""
-        # Flet 0.21+: page.close()
-        if hasattr(self.page, "close") and dialogo is not None:
-            try:
-                self.page.close(dialogo)
-                return
-            except Exception:
-                pass
-        # Fallback legacy
+        """Cierra el diálogo activo — funciona en todas las versiones de Flet."""
+        if dialogo is None:
+            return
+        # 1. Marcar como cerrado primero
         try:
-            if dialogo is not None:
-                dialogo.open = False
+            dialogo.open = False
+        except Exception:
+            pass
+        # 2. page.close() (Flet 0.21+)
+        try:
+            if hasattr(self.page, "close"):
+                self.page.close(dialogo)
+        except Exception:
+            pass
+        # 3. Quitar de overlay si estaba ahí
+        try:
+            if dialogo in self.page.overlay:
+                self.page.overlay.remove(dialogo)
+        except Exception:
+            pass
+        # 4. Limpiar page.dialog si aplica
+        try:
             if hasattr(self.page, "dialog") and self.page.dialog is dialogo:
                 self.page.dialog = None
         except Exception:
             pass
-        try:
-            if dialogo is not None and dialogo in self.page.overlay:
-                self.page.overlay.remove(dialogo)
-        except Exception:
-            pass
+        # 5. Actualizar UI
         try:
             self.page.update()
         except Exception:

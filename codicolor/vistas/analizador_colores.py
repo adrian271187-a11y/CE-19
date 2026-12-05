@@ -1745,6 +1745,12 @@ class AnalizadorColoresView:
     # ── Fecha de Nacimiento ──────────────────────────────────────────────────
 
     def abrir_fecha(self, e=None):
+        try:
+            self._abrir_fecha_impl()
+        except Exception as ex:
+            self._snack(f"Error al abrir Fecha: {ex}")
+
+    def _abrir_fecha_impl(self):
         import datetime
         anio_actual = datetime.date.today().year
 
@@ -1867,9 +1873,9 @@ class AnalizadorColoresView:
                 int(self._mm.value),
                 int(self._aa.value),
             )
-        except Exception:
-            return
-        self._render_resultado_fecha(resultado)
+            self._render_resultado_fecha(resultado)
+        except Exception as ex:
+            self._snack(f"Error al analizar fecha: {ex}")
 
     def _chip_color_fecha(self, label, info):
         hex_color = info["hex"]
