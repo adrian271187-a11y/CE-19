@@ -23,57 +23,20 @@ class DialogManager:
         self.page = page
 
     def mostrar(self, dialogo: ft.AlertDialog, cerrar_al_tocar_fuera=True):
-        """Abre un diálogo. Funciona en Android, iOS y Windows con Flet 0.85."""
+        """Abre un diálogo usando overlay directo — el método más confiable en Flet 0.85."""
         dialogo.modal = not cerrar_al_tocar_fuera
-        # Flet 0.21+: page.open() es la API correcta
-        if hasattr(self.page, "open"):
-            try:
-                self.page.open(dialogo)
-                return dialogo
-            except Exception:
-                pass
-        # Fallback: overlay (Flet < 0.21)
-        try:
-            if dialogo not in self.page.overlay:
-                self.page.overlay.append(dialogo)
-            dialogo.open = True
-            self.page.update()
-        except Exception:
-            pass
+        if dialogo not in self.page.overlay:
+            self.page.overlay.append(dialogo)
+        dialogo.open = True
+        self.page.update()
         return dialogo
 
     def cerrar(self, dialogo: ft.AlertDialog | None = None):
-        """Cierra el diálogo activo — funciona en todas las versiones de Flet."""
+        """Cierra el diálogo — solo open=False + update, nada más."""
         if dialogo is None:
             return
-        # 1. Marcar como cerrado primero
-        try:
-            dialogo.open = False
-        except Exception:
-            pass
-        # 2. page.close() (Flet 0.21+)
-        try:
-            if hasattr(self.page, "close"):
-                self.page.close(dialogo)
-        except Exception:
-            pass
-        # 3. Quitar de overlay si estaba ahí
-        try:
-            if dialogo in self.page.overlay:
-                self.page.overlay.remove(dialogo)
-        except Exception:
-            pass
-        # 4. Limpiar page.dialog si aplica
-        try:
-            if hasattr(self.page, "dialog") and self.page.dialog is dialogo:
-                self.page.dialog = None
-        except Exception:
-            pass
-        # 5. Actualizar UI
-        try:
-            self.page.update()
-        except Exception:
-            pass
+        dialogo.open = False
+        self.page.update()
 
     def informacion(self, titulo, mensaje, on_cerrar=None):
         def cerrar(e=None):
