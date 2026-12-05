@@ -1733,14 +1733,17 @@ class AnalizadorColoresView:
         self.abrir_opciones_copiado()
 
     def _snack(self, mensaje):
-        self.page.snack_bar = ft.SnackBar(
-            content=ft.Text(mensaje),
-            behavior=ft.SnackBarBehavior.FLOATING,
-            margin=ft.Margin(left=18, top=0, right=18, bottom=72),
-            show_close_icon=True,
-        )
-        self.page.snack_bar.open = True
-        self.page.update()
+        try:
+            snack = ft.SnackBar(
+                content=ft.Text(mensaje),
+                show_close_icon=True,
+            )
+            if snack not in self.page.overlay:
+                self.page.overlay.append(snack)
+            snack.open = True
+            self.page.update()
+        except Exception:
+            pass
 
     # ── Fecha de Nacimiento ──────────────────────────────────────────────────
 
@@ -1761,20 +1764,16 @@ class AnalizadorColoresView:
         ]
         self._dd = ft.Dropdown(
             label="Día",
-            hint_text="Día",
             border_color=PERLA_BORDE,
             focused_border_color=PURPURA_IOS,
-            border_radius=12,
             filled=True,
             bgcolor=SUPERFICIE_PERLADA,
             options=[ft.dropdown.Option(key=str(d), text=f"{d:02d}") for d in range(1, 32)],
         )
         self._mm = ft.Dropdown(
             label="Mes",
-            hint_text="Mes",
             border_color=PERLA_BORDE,
             focused_border_color=PURPURA_IOS,
-            border_radius=12,
             filled=True,
             bgcolor=SUPERFICIE_PERLADA,
             options=[ft.dropdown.Option(key=str(i + 1), text=MESES[i]) for i in range(12)],
