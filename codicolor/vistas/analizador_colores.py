@@ -49,12 +49,12 @@ COLOR_ICONOS = {
     "AMARILLO": "\U0001F7E8",
     "VERDE": "\U0001F7E9",
     "AZUL": "\U0001F7E6",
-    "PURPURA": "\U0001F7EA",
+    "LILA": "\U0001F7EA",
     "GRIS": "\u25FD\uFE0F",
     "BLANCO": "\u2B1C",
 }
 
-COLOR_ORDEN = ["NEGRO", "MARRON", "ROJO", "NARANJA", "AMARILLO", "VERDE", "AZUL", "PURPURA", "GRIS", "BLANCO"]
+COLOR_ORDEN = ["NEGRO", "MARRON", "ROJO", "NARANJA", "AMARILLO", "VERDE", "AZUL", "LILA", "GRIS", "BLANCO"]
 COLOR_INICIALES = {
     "NEGRO": "N",
     "MARRON": "M",
@@ -63,7 +63,7 @@ COLOR_INICIALES = {
     "AMARILLO": "Am",
     "VERDE": "V",
     "AZUL": "Az",
-    "PURPURA": "P",
+    "LILA": "L",
     "GRIS": "G",
     "BLANCO": "B",
 }
@@ -71,8 +71,8 @@ COLOR_INICIALES = {
 
 def _nombre_color_publico(nombre):
     nombre = str(nombre or "").upper().strip()
-    if nombre in ("VIOLETA", "PÚRPURA"):
-        return "PURPURA"
+    if nombre in ("PURPURA", "VIOLETA", "PÚRPURA"):
+        return "LILA"
     return nombre
 
 
@@ -1878,7 +1878,7 @@ class AnalizadorColoresView:
 
     def _chip_color_fecha(self, label, info):
         hex_color = info["hex"]
-        nombre    = info["color"]
+        nombre    = _nombre_color_publico(info["color"])
         reducido  = info["reducido"]
         return ft.Container(
             bgcolor=hex_color,
@@ -1901,21 +1901,72 @@ class AnalizadorColoresView:
         lum = (0.299*r + 0.587*g + 0.114*b) / 255
         return "#000000" if lum > 0.5 else "#FFFFFF"
 
+    def _bloque_componente_fecha(self, label, info):
+        """Panel de un componente de fecha con pasos de reducción."""
+        hex_color = info["hex"]
+        nombre    = _nombre_color_publico(info["color"])
+        icono     = _icono_color(nombre)
+        valor     = info["valor"]
+        reducido  = info["reducido"]
+        pasos     = info.get("pasos", [])
+        texto_txt = self._texto_sobre(hex_color)
+
+        # Fila de pasos de reducción: 25 → 7
+        if pasos and len(pasos) > 1:
+            paso_controls = []
+            for i, p in enumerate(pasos):
+                paso_controls.append(
+                    ft.Text(str(p), size=14, weight=ft.FontWeight.BOLD, color=TEXTO_PRINCIPAL)
+                )
+                if i < len(pasos) - 1:
+                    paso_controls.append(
+                        ft.Text("→", size=12, color=TEXTO_SECUNDARIO)
+                    )
+            fila_pasos = ft.Row(controls=paso_controls, spacing=4, tight=True)
+        else:
+            fila_pasos = ft.Text(str(valor), size=14, weight=ft.FontWeight.BOLD, color=TEXTO_PRINCIPAL)
+
+        chip = ft.Container(
+            bgcolor=hex_color,
+            border_radius=10,
+            padding=ft.Padding(left=12, top=6, right=12, bottom=6),
+            content=ft.Row(
+                spacing=8,
+                tight=True,
+                controls=[
+                    ft.Text(icono, size=20),
+                    ft.Column(
+                        spacing=0,
+                        tight=True,
+                        controls=[
+                            ft.Text(nombre, size=13, weight=ft.FontWeight.BOLD, color=texto_txt),
+                            ft.Text(str(reducido), size=22, weight=ft.FontWeight.BOLD, color=texto_txt),
+                        ],
+                    ),
+                ],
+            ),
+        )
+
+        return ft.Container(
+            padding=12,
+            bgcolor=SUPERFICIE_PERLADA,
+            border=ft.Border.all(1, PERLA_BORDE),
+            border_radius=14,
+            content=ft.Column(
+                tight=True,
+                spacing=8,
+                controls=[
+                    ft.Text(label, size=12, weight=ft.FontWeight.BOLD, color=TEXTO_SECUNDARIO),
+                    fila_pasos,
+                    chip,
+                ],
+            ),
+        )
+
     def _render_resultado_fecha(self, resultado):
         fecha_str = resultado["fecha_str"]
 
-        chips = ft.Row(
-            wrap=True,
-            spacing=10,
-            run_spacing=10,
-            controls=[
-                self._chip_color_fecha("Día",           resultado["dia"]),
-                self._chip_color_fecha("Mes",           resultado["mes"]),
-                self._chip_color_fecha("Año",           resultado["anio"]),
-                self._chip_color_fecha("Color de Vida", resultado["vida"]),
-            ],
-        )
-
+        # Encabezado con la fecha
         encabezado = ft.Container(
             padding=12,
             bgcolor=PERLA_PANEL,
@@ -1938,17 +1989,32 @@ class AnalizadorColoresView:
             ),
         )
 
-        panel_chips = ft.Container(
-            padding=12,
-            bgcolor=SUPERFICIE_PERLADA,
-            border=ft.Border.all(1, PERLA_BORDE),
-            border_radius=14,
+        # Bloque de cada componente con reducción completa
+        panel_dia   = self._bloque_componente_fecha("Día",           resultado["dia"])
+        panel_mes   = self._bloque_componente_fecha("Mes",           resultado["mes"])
+        panel_anio  = self._bloque_componente_fecha("Año",           resultado["anio"])
+        panel_vida  = self._bloque_componente_fecha("Color de Vida", resultado["vida"])
+
+        # Resumen: color de vida destacado
+        vida_info = resultado["vida"]
+        vida_hex  = vida_info["hex"]
+        vida_nombre = _nombre_color_publico(vida_info["color"])
+        vida_icono  = _icono_color(vida_nombre)
+        vida_txt    = self._texto_sobre(vida_hex)
+
+        panel_resumen = ft.Container(
+            padding=14,
+            bgcolor=vida_hex,
+            border_radius=16,
             content=ft.Column(
+                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                spacing=4,
                 tight=True,
-                spacing=10,
                 controls=[
-                    ft.Text("Colores por componente", size=13, weight=ft.FontWeight.BOLD, color=PURPURA_IOS),
-                    chips,
+                    ft.Text("Color de Vida", size=12, color=vida_txt, weight=ft.FontWeight.BOLD),
+                    ft.Text(vida_icono, size=36),
+                    ft.Text(vida_nombre, size=18, color=vida_txt, weight=ft.FontWeight.BOLD),
+                    ft.Text(str(vida_info["reducido"]), size=32, color=vida_txt, weight=ft.FontWeight.BOLD),
                 ],
             ),
         )
@@ -1956,5 +2022,16 @@ class AnalizadorColoresView:
         self.panel_resultado.controls.clear()
         self.panel_resultado.spacing = 10
         self.panel_resultado.horizontal_alignment = ft.CrossAxisAlignment.STRETCH
-        self.panel_resultado.controls.extend([encabezado, panel_chips])
+        self.panel_resultado.controls.extend([
+            encabezado,
+            ft.Row(
+                spacing=10,
+                controls=[
+                    ft.Expanded(child=panel_dia),
+                    ft.Expanded(child=panel_mes),
+                ],
+            ),
+            panel_anio,
+            panel_resumen,
+        ])
         self.page.update()
