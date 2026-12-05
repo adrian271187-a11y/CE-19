@@ -1990,10 +1990,9 @@ class AnalizadorColoresView:
         )
 
         # Bloque de cada componente con reducción completa
-        panel_dia   = self._bloque_componente_fecha("Día",           resultado["dia"])
-        panel_mes   = self._bloque_componente_fecha("Mes",           resultado["mes"])
-        panel_anio  = self._bloque_componente_fecha("Año",           resultado["anio"])
-        panel_vida  = self._bloque_componente_fecha("Color de Vida", resultado["vida"])
+        panel_dia  = self._bloque_componente_fecha("Día", resultado["dia"])
+        panel_mes  = self._bloque_componente_fecha("Mes", resultado["mes"])
+        panel_anio = self._bloque_componente_fecha("Año", resultado["anio"])
 
         # Resumen: color de vida destacado
         vida_info = resultado["vida"]
@@ -2027,8 +2026,8 @@ class AnalizadorColoresView:
             ft.Row(
                 spacing=10,
                 controls=[
-                    ft.Expanded(child=panel_dia),
-                    ft.Expanded(child=panel_mes),
+                    ft.Container(expand=True, content=panel_dia),
+                    ft.Container(expand=True, content=panel_mes),
                 ],
             ),
             panel_anio,
