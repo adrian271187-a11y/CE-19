@@ -1899,73 +1899,12 @@ class AnalizadorColoresView:
         h = hex_color.lstrip("#")
         r, g, b = int(h[0:2],16), int(h[2:4],16), int(h[4:6],16)
         lum = (0.299*r + 0.587*g + 0.114*b) / 255
-        return "#000000" if lum > 0.5 else "#FFFFFF"
-
-    def _grupo_digitos_fecha(self, label, digitos, info):
-        """Panel de un componente de fecha: dígitos individuales con color + resultado reducido."""
-        # Bloques de dígitos individuales (igual que letras en texto)
-        bloques = ft.Row(
-            spacing=6,
-            tight=True,
-            controls=[self._bloque_caracter(d) for d in digitos],
-        )
-
-        # Chip del resultado reducido
-        hex_color = info["hex"]
-        nombre    = _nombre_color_publico(info["color"])
-        reducido  = info["reducido"]
-        pasos     = info.get("pasos", [])
-        txt_color = self._texto_contraste(hex_color)
-
-        # Pasos de reducción: ej. 1+9+8+7 = 25 → 7
-        suma_str  = "+".join(str(d["valor"]) for d in digitos)
-        paso_parts = [f"{suma_str} = {info['valor']}"]
-        for i in range(len(pasos) - 1):
-            paso_parts.append(f"{pasos[i]} → {pasos[i+1]}")
-        pasos_txt = "  ·  ".join(paso_parts) if len(pasos) > 1 else suma_str
-
-        chip = ft.Container(
-            bgcolor=hex_color,
-            border_radius=10,
-            padding=ft.Padding(left=12, top=6, right=12, bottom=6),
-            content=ft.Row(
-                spacing=8,
-                tight=True,
-                controls=[
-                    ft.Text(_icono_color(nombre), size=20),
-                    ft.Column(
-                        spacing=0,
-                        tight=True,
-                        controls=[
-                            ft.Text(nombre, size=12, weight=ft.FontWeight.BOLD, color=txt_color),
-                            ft.Text(str(reducido), size=20, weight=ft.FontWeight.BOLD, color=txt_color),
-                        ],
-                    ),
-                ],
-            ),
-        )
-
-        return ft.Container(
-            padding=10,
-            bgcolor=SUPERFICIE_PERLADA,
-            border=ft.Border.all(1, PERLA_BORDE),
-            border_radius=12,
-            content=ft.Column(
-                tight=True,
-                spacing=6,
-                controls=[
-                    ft.Text(label, size=12, weight=ft.FontWeight.BOLD, color=PURPURA_IOS),
-                    bloques,
-                    ft.Text(pasos_txt, size=11, color=TEXTO_SECUNDARIO),
-                    chip,
-                ],
-            ),
-        )
+        return MARRON if lum > 0.5 else "#FFFFFF"
 
     def _render_resultado_fecha(self, resultado):
         fecha_str = resultado["fecha_str"]
 
-        # Encabezado con la fecha
+        # ── Encabezado ──────────────────────────────────────────────────────
         encabezado = ft.Container(
             padding=12,
             bgcolor=PERLA_PANEL,
@@ -1975,54 +1914,154 @@ class AnalizadorColoresView:
                 tight=True,
                 spacing=4,
                 controls=[
-                    ft.Row(
-                        tight=True,
-                        spacing=8,
-                        controls=[
-                            ft.Icon(ft.Icons.CAKE, color=PURPURA_IOS, size=18),
-                            ft.Text("Fecha de Nacimiento", size=13, weight=ft.FontWeight.BOLD, color=TEXTO_SECUNDARIO),
-                        ],
-                    ),
+                    ft.Row(tight=True, spacing=8, controls=[
+                        ft.Icon(ft.Icons.CAKE, color=PURPURA_IOS, size=18),
+                        ft.Text("Fecha de Nacimiento", size=13, weight=ft.FontWeight.BOLD, color=TEXTO_SECUNDARIO),
+                    ]),
                     ft.Text(fecha_str, size=22, weight=ft.FontWeight.BOLD, color=TEXTO_PRINCIPAL, selectable=True),
                 ],
             ),
         )
 
-        # Panel de cada componente con sus dígitos individuales
-        panel_dia  = self._grupo_digitos_fecha("Día",  resultado["digitos_dia"],  resultado["dia"])
-        panel_mes  = self._grupo_digitos_fecha("Mes",  resultado["digitos_mes"],  resultado["mes"])
-        panel_anio = self._grupo_digitos_fecha("Año",  resultado["digitos_anio"], resultado["anio"])
+        # ── Bloques de dígitos (igual que letras en texto) ──────────────────
+        componentes = [
+            ("Día",  resultado["digitos_dia"]),
+            ("Mes",  resultado["digitos_mes"]),
+            ("Año",  resultado["digitos_anio"]),
+        ]
+        panel_bloques = ft.Container(
+            padding=self._tam(10, 6),
+            bgcolor=SUPERFICIE_PERLADA,
+            border=ft.Border.all(1, PERLA_BORDE),
+            border_radius=10,
+            content=ft.Column(
+                tight=True,
+                spacing=6,
+                controls=[
+                    ft.Text("Dígitos de la fecha", size=13, weight=ft.FontWeight.BOLD, color=PURPURA_IOS),
+                    ft.Row(
+                        wrap=True,
+                        spacing=self._tam(8, 4),
+                        run_spacing=self._tam(10, 5),
+                        vertical_alignment=ft.CrossAxisAlignment.START,
+                        controls=[self._bloque_palabra(label, digitos) for label, digitos in componentes],
+                    ),
+                ],
+            ),
+        )
 
-        # Color de Vida: suma total → reducción final
-        vida_info   = resultado["vida"]
-        vida_hex    = vida_info["hex"]
-        vida_nombre = _nombre_color_publico(vida_info["color"])
-        vida_icono  = _icono_color(vida_nombre)
-        vida_txt    = self._texto_contraste(vida_hex)
-        todos       = resultado.get("todos", vida_info["valor"])
-        vida_pasos  = vida_info.get("pasos", [])
+        # ── Desglose por componente ──────────────────────────────────────────
+        def _fila_componente(label, digitos_comp, info):
+            hex_c   = info["hex"]
+            nombre  = _nombre_color_publico(info["color"])
+            pasos   = info.get("pasos", [])
+            txt_c   = self._texto_contraste(hex_c)
+            # Ecuación: 1+9+8+7 = 25 → 7
+            suma_str = "+".join(str(d["valor"]) for d in digitos_comp)
+            if len(pasos) > 1:
+                eq = f"{suma_str} = {pasos[0]}"
+                for i in range(len(pasos) - 1):
+                    eq += f"  →  {pasos[i+1]}"
+            else:
+                eq = f"{suma_str} = {info['reducido']}"
 
-        todos_digitos = resultado["digitos_dia"] + resultado["digitos_mes"] + resultado["digitos_anio"]
+            chip = ft.Container(
+                bgcolor=hex_c, border_radius=10,
+                padding=ft.Padding(left=10, top=5, right=10, bottom=5),
+                content=ft.Row(spacing=6, tight=True, controls=[
+                    ft.Text(_icono_color(nombre), size=16),
+                    ft.Text(nombre, size=12, color=txt_c, weight=ft.FontWeight.BOLD),
+                    ft.Text(str(info["reducido"]), size=18, color=txt_c, weight=ft.FontWeight.BOLD),
+                ]),
+            )
+            return ft.Row(spacing=10, controls=[
+                ft.Container(width=36, content=ft.Text(label, size=12, weight=ft.FontWeight.BOLD, color=TEXTO_SECUNDARIO)),
+                ft.Text(eq, size=13, weight=ft.FontWeight.W_500, color=TEXTO_PRINCIPAL, selectable=True),
+                chip,
+            ])
+
+        panel_desglose = self._panel_analisis("Desglose por componente", [
+            _fila_componente("Día", resultado["digitos_dia"],  resultado["dia"]),
+            ft.Divider(height=4, color=PERLA_BORDE),
+            _fila_componente("Mes", resultado["digitos_mes"],  resultado["mes"]),
+            ft.Divider(height=4, color=PERLA_BORDE),
+            _fila_componente("Año", resultado["digitos_anio"], resultado["anio"]),
+        ])
+
+        # ── Suma total y reducción ───────────────────────────────────────────
+        vida_info      = resultado["vida"]
+        vida_hex       = vida_info["hex"]
+        vida_nombre    = _nombre_color_publico(vida_info["color"])
+        vida_icono     = _icono_color(vida_nombre)
+        vida_txt       = self._texto_contraste(vida_hex)
+        todos          = resultado.get("todos", vida_info["valor"])
+        vida_pasos     = vida_info.get("pasos", [])
+        todos_digitos  = resultado["digitos_dia"] + resultado["digitos_mes"] + resultado["digitos_anio"]
+
+        # Fila de bloques con color para cada dígito + suma
+        bloque_digitos_suma = []
+        for d in todos_digitos:
+            bloque_digitos_suma.append(ft.Container(
+                width=self._tam(32, 22), height=self._tam(32, 22),
+                alignment=ft.Alignment(0, 0),
+                bgcolor=d["hex"],
+                border_radius=5,
+                border=ft.Border.all(1.4, MARRON) if d["reducido"] == 9 else ft.Border.all(1, PERLA_BORDE),
+                content=ft.Text(d["letra"], size=self._tam(13, 9), weight=ft.FontWeight.BOLD,
+                                color=self._texto_contraste(d["hex"])),
+                tooltip=f"{d['letra']} = {d['valor']}",
+            ))
+            bloque_digitos_suma.append(
+                ft.Text("+", size=12, color=TEXTO_SECUNDARIO, weight=ft.FontWeight.BOLD)
+            )
+        if bloque_digitos_suma:
+            bloque_digitos_suma.pop()  # quitar último "+"
+
         suma_total_str = "+".join(str(d["valor"]) for d in todos_digitos)
-        if vida_pasos and len(vida_pasos) > 1:
-            reduccion_str = f"{suma_total_str} = {todos}  →  {vida_info['reducido']}"
-        else:
-            reduccion_str = f"{suma_total_str} = {vida_info['reducido']}"
 
+        # Pasos de reducción: 34 → 7
+        if vida_pasos and len(vida_pasos) > 1:
+            pasos_reduccion = []
+            for i in range(len(vida_pasos) - 1):
+                pasos_reduccion.append(
+                    ft.Text(f"{vida_pasos[i]}", size=self._tam(20, 14), weight=ft.FontWeight.BOLD, color=TEXTO_PRINCIPAL)
+                )
+                pasos_reduccion.append(ft.Text("→", size=14, color=TEXTO_SECUNDARIO))
+            pasos_reduccion.append(ft.Container(
+                bgcolor=vida_hex, border_radius=8,
+                padding=ft.Padding(left=10, top=4, right=10, bottom=4),
+                content=ft.Text(str(vida_pasos[-1]), size=self._tam(20, 14),
+                                weight=ft.FontWeight.BOLD, color=vida_txt),
+            ))
+            fila_reduccion = ft.Row(controls=pasos_reduccion, spacing=6, tight=True,
+                                    wrap=True, run_spacing=4)
+        else:
+            fila_reduccion = ft.Container(
+                bgcolor=vida_hex, border_radius=8,
+                padding=ft.Padding(left=10, top=4, right=10, bottom=4),
+                content=ft.Text(str(vida_info["reducido"]), size=self._tam(20, 14),
+                                weight=ft.FontWeight.BOLD, color=vida_txt),
+            )
+
+        panel_suma = self._panel_analisis("Suma total de dígitos", [
+            ft.Text(f"= {suma_total_str}", size=12, color=TEXTO_SECUNDARIO),
+            ft.Row(controls=bloque_digitos_suma, wrap=True, spacing=4, run_spacing=4,
+                   alignment=ft.MainAxisAlignment.CENTER),
+            ft.Text(f"= {todos}", size=self._tam(22, 14), weight=ft.FontWeight.BOLD, color=TEXTO_PRINCIPAL),
+            fila_reduccion,
+        ])
+
+        # ── Color de Vida (resultado final) ─────────────────────────────────
         panel_vida = ft.Container(
-            padding=14,
-            bgcolor=vida_hex,
-            border_radius=16,
+            padding=14, bgcolor=vida_hex, border_radius=16,
             content=ft.Column(
                 horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-                spacing=4,
-                tight=True,
+                spacing=4, tight=True,
                 controls=[
                     ft.Text("Color de Vida", size=12, color=vida_txt, weight=ft.FontWeight.BOLD),
                     ft.Text(vida_icono, size=36),
                     ft.Text(vida_nombre, size=18, color=vida_txt, weight=ft.FontWeight.BOLD),
-                    ft.Text(str(vida_info["reducido"]), size=32, color=vida_txt, weight=ft.FontWeight.BOLD),
-                    ft.Text(reduccion_str, size=11, color=vida_txt, text_align=ft.TextAlign.CENTER),
+                    ft.Text(str(vida_info["reducido"]), size=40, color=vida_txt, weight=ft.FontWeight.BOLD),
                 ],
             ),
         )
@@ -2032,14 +2071,9 @@ class AnalizadorColoresView:
         self.panel_resultado.horizontal_alignment = ft.CrossAxisAlignment.STRETCH
         self.panel_resultado.controls.extend([
             encabezado,
-            ft.Row(
-                spacing=10,
-                controls=[
-                    ft.Container(expand=True, content=panel_dia),
-                    ft.Container(expand=True, content=panel_mes),
-                ],
-            ),
-            panel_anio,
+            panel_bloques,
+            panel_desglose,
+            panel_suma,
             panel_vida,
         ])
         self.page.update()
