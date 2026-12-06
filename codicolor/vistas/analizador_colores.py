@@ -225,7 +225,7 @@ class AnalizadorColoresView:
                 expand=True,
                 spacing=6,
                 horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
-                controls=[entrada, salida],
+                controls=[entrada, ft.Container(expand=True, content=salida)],
             )
 
         if self.responsive.is_desktop():
@@ -1755,126 +1755,81 @@ class AnalizadorColoresView:
 
     def _abrir_fecha_impl(self):
         import datetime
-        anio_actual = datetime.date.today().year
 
-        MESES = [
-            "01 — Enero", "02 — Febrero", "03 — Marzo", "04 — Abril",
-            "05 — Mayo", "06 — Junio", "07 — Julio", "08 — Agosto",
-            "09 — Septiembre", "10 — Octubre", "11 — Noviembre", "12 — Diciembre",
-        ]
-        self._dd = ft.Dropdown(
-            label="Día",
-            border_color=PERLA_BORDE,
-            focused_border_color=PURPURA_IOS,
-            filled=True,
-            bgcolor=SUPERFICIE_PERLADA,
-            options=[ft.dropdown.Option(key=str(d), text=f"{d:02d}") for d in range(1, 32)],
-        )
-        self._mm = ft.Dropdown(
-            label="Mes",
-            border_color=PERLA_BORDE,
-            focused_border_color=PURPURA_IOS,
-            filled=True,
-            bgcolor=SUPERFICIE_PERLADA,
-            options=[ft.dropdown.Option(key=str(i + 1), text=MESES[i]) for i in range(12)],
-        )
-        self._aa = ft.TextField(
-            label="Año",
-            hint_text="Ej: 1990",
-            keyboard_type=ft.KeyboardType.NUMBER,
-            max_length=4,
-            border_color=PERLA_BORDE,
-            focused_border_color=PURPURA_IOS,
-            border_radius=12,
-            filled=True,
-            bgcolor=SUPERFICIE_PERLADA,
-        )
-
-        error_txt = ft.Text("", color=ROJO, size=12)
-
-        def cerrar(ev=None):
-            cerrar_dialogo(self.page, dialog)
-
-        def aceptar(ev=None):
-            d = self._dd.value
-            m = self._mm.value
-            a = (self._aa.value or "").strip()
-            if not (d and m and a and len(a) == 4 and a.isdigit()):
-                error_txt.value = "Completa todos los campos correctamente."
-                error_txt.update()
+        def _on_fecha_change(e):
+            fecha = e.control.value
+            if not fecha:
                 return
-            cerrar()
-            self.analizar_fecha()
+            try:
+                resultado = analizar_fecha_nacimiento(fecha.day, fecha.month, fecha.year)
+                self.resultado_fecha = resultado
+                self._render_resultado_fecha(resultado)
+            except Exception as ex:
+                self._snack(f"Error al analizar fecha: {ex}")
 
-        dialog = ft.AlertDialog(
-            modal=True,
-            title=ft.Row(
-                tight=True,
-                spacing=10,
-                controls=[
-                    ft.Icon(ft.Icons.CAKE, color=PURPURA_IOS, size=22),
-                    ft.Text("Fecha de Nacimiento", weight=ft.FontWeight.BOLD, color=TEXTO_PRINCIPAL),
-                ],
-            ),
-            content=ft.Container(
-                width=360,
-                padding=ft.Padding(left=0, top=8, right=0, bottom=4),
-                content=ft.Column(
-                    tight=True,
-                    spacing=14,
-                    controls=[
-                        ft.Text(
-                            "Ingresa tu fecha de nacimiento para descubrir tus colores",
-                            size=13,
-                            color=TEXTO_SECUNDARIO,
-                        ),
-                        ft.Container(
-                            bgcolor=PERLA_PANEL,
-                            border=ft.Border.all(1, PERLA_BORDE),
-                            border_radius=14,
-                            padding=14,
-                            content=ft.Column(
-                                tight=True,
-                                spacing=12,
-                                controls=[
-                                    ft.Row(
-                                        spacing=10,
-                                        controls=[
-                                            ft.Container(expand=1, content=self._dd),
-                                            ft.Container(expand=2, content=self._mm),
-                                        ],
-                                    ),
-                                    self._aa,
-                                ],
-                            ),
-                        ),
-                        error_txt,
-                    ],
-                ),
-            ),
-            actions=[
-                ft.TextButton("Cancelar", on_click=cerrar),
-                ft.ElevatedButton(
-                    "Analizar",
-                    icon=ft.Icons.AUTO_AWESOME,
-                    on_click=aceptar,
-                    style=ft.ButtonStyle(bgcolor=PURPURA_IOS, color=BLANCO),
-                ),
-            ],
-            actions_alignment=ft.MainAxisAlignment.END,
+        picker = ft.DatePicker(
+            first_date=datetime.datetime(1900, 1, 1),
+            last_date=datetime.datetime.now(),
+            on_change=_on_fecha_change,
         )
-        mostrar_dialogo(self.page, dialog, cerrar_al_tocar_fuera=False)
+        self.page.overlay.append(picker)
+        self.page.update()
+        picker.open = True
+        self.page.update()
 
-    def analizar_fecha(self):
+    def analizar_fecha(self, dia=None, mes=None, anio=None):
         try:
             resultado = analizar_fecha_nacimiento(
-                int(self._dd.value),
-                int(self._mm.value),
-                int(self._aa.value),
+                dia or int(self._dd.value),
+                mes or int(self._mm.value),
+                anio or int(self._aa.value),
             )
+            self.resultado_fecha = resultado
             self._render_resultado_fecha(resultado)
         except Exception as ex:
             self._snack(f"Error al analizar fecha: {ex}")
+
+    def descargar_pdf_fecha(self, e=None):
+        resultado = getattr(self, "resultado_fecha", None)
+        if not resultado:
+            self._snack("Primero analiza una fecha.")
+            return
+        try:
+            from ..logica.analizador_colores import exportar_pdf_fecha
+            plataforma = getattr(self.page, "platform", None)
+            es_movil = plataforma in (ft.PagePlatform.ANDROID, ft.PagePlatform.IOS)
+            archivo = exportar_pdf_fecha(resultado, formato="celular" if es_movil else "pc")
+        except Exception as ex:
+            self._snack(f"No se pudo generar el PDF: {ex}")
+            return
+        if hasattr(self.page, "run_task"):
+            self.page.run_task(self._descargar_pdf_resultado_async_fecha, archivo)
+        else:
+            from ..servicios.archivo_local import ArchivoLocalService
+            ArchivoLocalService.guardar_archivo(self.page, archivo, "Guardar PDF fecha de nacimiento")
+
+    async def _descargar_pdf_resultado_async_fecha(self, archivo):
+        from pathlib import Path
+        ruta = Path(archivo)
+        try:
+            datos = ruta.read_bytes()
+        except Exception:
+            self._snack("No se pudo leer el PDF.")
+            return
+        picker = self._obtener_file_picker_pdf()
+        try:
+            destino = await picker.save_file(
+                dialog_title="Guardar PDF fecha de nacimiento",
+                file_name=ruta.name,
+                file_type=ft.FilePickerFileType.CUSTOM,
+                allowed_extensions=["pdf"],
+                src_bytes=datos,
+            )
+        except Exception:
+            self._snack("No se pudo abrir el selector de guardado.")
+            return
+        if destino:
+            self._snack("PDF guardado.")
 
     def _chip_color_fecha(self, label, info):
         hex_color = info["hex"]
@@ -2066,11 +2021,22 @@ class AnalizadorColoresView:
             ),
         )
 
+        boton_pdf = ft.ElevatedButton(
+            "Descargar PDF",
+            icon=ft.Icons.PICTURE_AS_PDF,
+            on_click=self.descargar_pdf_fecha,
+            style=ft.ButtonStyle(
+                bgcolor=MARRON, color=BLANCO,
+                shape=ft.RoundedRectangleBorder(radius=12),
+            ),
+        )
+
         self.panel_resultado.controls.clear()
         self.panel_resultado.spacing = 10
         self.panel_resultado.horizontal_alignment = ft.CrossAxisAlignment.STRETCH
         self.panel_resultado.controls.extend([
             encabezado,
+            ft.Container(alignment=ft.Alignment(0, 0), content=boton_pdf),
             panel_bloques,
             panel_desglose,
             panel_suma,
