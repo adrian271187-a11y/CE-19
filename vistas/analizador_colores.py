@@ -225,7 +225,7 @@ class AnalizadorColoresView:
                 expand=True,
                 spacing=6,
                 horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
-                controls=[entrada, salida],
+                controls=[entrada, ft.Container(expand=True, content=salida)],
             )
 
         if self.responsive.is_desktop():
@@ -1764,6 +1764,7 @@ class AnalizadorColoresView:
         ]
         self._dd = ft.Dropdown(
             label="Día",
+            width=90,
             border_color=PERLA_BORDE,
             focused_border_color=PURPURA_IOS,
             filled=True,
@@ -1776,6 +1777,7 @@ class AnalizadorColoresView:
             focused_border_color=PURPURA_IOS,
             filled=True,
             bgcolor=SUPERFICIE_PERLADA,
+            max_menu_height=320,
             options=[ft.dropdown.Option(key=str(i + 1), text=MESES[i]) for i in range(12)],
         )
         self._aa = ft.TextField(
@@ -1839,9 +1841,10 @@ class AnalizadorColoresView:
                                 controls=[
                                     ft.Row(
                                         spacing=10,
+                                        vertical_alignment=ft.CrossAxisAlignment.START,
                                         controls=[
-                                            ft.Container(expand=1, content=self._dd),
-                                            ft.Container(expand=2, content=self._mm),
+                                            self._dd,
+                                            ft.Container(expand=True, content=self._mm),
                                         ],
                                     ),
                                     self._aa,
@@ -1872,9 +1875,52 @@ class AnalizadorColoresView:
                 int(self._mm.value),
                 int(self._aa.value),
             )
+            self.resultado_fecha = resultado
             self._render_resultado_fecha(resultado)
         except Exception as ex:
             self._snack(f"Error al analizar fecha: {ex}")
+
+    def descargar_pdf_fecha(self, e=None):
+        resultado = getattr(self, "resultado_fecha", None)
+        if not resultado:
+            self._snack("Primero analiza una fecha.")
+            return
+        try:
+            from ..logica.analizador_colores import exportar_pdf_fecha
+            plataforma = getattr(self.page, "platform", None)
+            es_movil = plataforma in (ft.PagePlatform.ANDROID, ft.PagePlatform.IOS)
+            archivo = exportar_pdf_fecha(resultado, formato="celular" if es_movil else "pc")
+        except Exception as ex:
+            self._snack(f"No se pudo generar el PDF: {ex}")
+            return
+        if hasattr(self.page, "run_task"):
+            self.page.run_task(self._descargar_pdf_resultado_async_fecha, archivo)
+        else:
+            from ..servicios.archivo_local import ArchivoLocalService
+            ArchivoLocalService.guardar_archivo(self.page, archivo, "Guardar PDF fecha de nacimiento")
+
+    async def _descargar_pdf_resultado_async_fecha(self, archivo):
+        from pathlib import Path
+        ruta = Path(archivo)
+        try:
+            datos = ruta.read_bytes()
+        except Exception:
+            self._snack("No se pudo leer el PDF.")
+            return
+        picker = self._obtener_file_picker_pdf()
+        try:
+            destino = await picker.save_file(
+                dialog_title="Guardar PDF fecha de nacimiento",
+                file_name=ruta.name,
+                file_type=ft.FilePickerFileType.CUSTOM,
+                allowed_extensions=["pdf"],
+                src_bytes=datos,
+            )
+        except Exception:
+            self._snack("No se pudo abrir el selector de guardado.")
+            return
+        if destino:
+            self._snack("PDF guardado.")
 
     def _chip_color_fecha(self, label, info):
         hex_color = info["hex"]
@@ -2066,6 +2112,16 @@ class AnalizadorColoresView:
             ),
         )
 
+        boton_pdf = ft.ElevatedButton(
+            "Descargar PDF",
+            icon=ft.Icons.PICTURE_AS_PDF,
+            on_click=self.descargar_pdf_fecha,
+            style=ft.ButtonStyle(
+                bgcolor=MARRON, color=BLANCO,
+                shape=ft.RoundedRectangleBorder(radius=12),
+            ),
+        )
+
         self.panel_resultado.controls.clear()
         self.panel_resultado.spacing = 10
         self.panel_resultado.horizontal_alignment = ft.CrossAxisAlignment.STRETCH
@@ -2075,5 +2131,6 @@ class AnalizadorColoresView:
             panel_desglose,
             panel_suma,
             panel_vida,
+            ft.Container(alignment=ft.Alignment(0, 0), content=boton_pdf),
         ])
         self.page.update()
