@@ -586,7 +586,7 @@ def _pdf_fila_suma(comandos, valores, centro_x, y, tamano=24, max_ancho=300, res
         if isinstance(elemento, int):
             _pdf_bloque_digito(comandos, elemento, cursor_x, cursor_y, tamano)
         else:
-            _pdf_texto(comandos, elemento, cursor_x + 5, cursor_y + 7, 13, "#171717", True)
+            _pdf_texto(comandos, elemento, cursor_x + 5, cursor_y + 7, 13, "#B97852", True)
         cursor_x += ancho_elemento + 6
     return cursor_y
 
@@ -631,7 +631,7 @@ def _pdf_pagina_resumen(resultado, titulo):
     secundario_y = 50
     terciario_y = 196
 
-    _pdf_rect(comandos, panel_x, primario_y, panel_ancho, panel_alto, "#FFFEFC", "#171717", 1.4)
+    _pdf_rect(comandos, panel_x, primario_y, panel_ancho, panel_alto, "#FFFEFC", "#B97852", 1.4)
     _pdf_texto(comandos, "ANÁLISIS PRIMARIO", panel_x + panel_ancho / 2, primario_y + panel_alto - 22, 12, "#17131D", True, True)
     _pdf_texto(comandos, "TOTAL DE CÓDIGOS:", 146, primario_y + panel_alto - 56, 12, "#17131D", True, True)
     _pdf_fila_digitos(comandos, _pdf_digitos_numero(total), 146, primario_y + panel_alto - 93, 27, 14)
@@ -656,7 +656,7 @@ def _pdf_pagina_resumen(resultado, titulo):
 
     valores = valores_secundarios_colores(resultado)
     total_secundario = sum(valores)
-    _pdf_rect(comandos, panel_x, secundario_y, panel_ancho, panel_alto, "#FFFEFC", "#171717", 1.4)
+    _pdf_rect(comandos, panel_x, secundario_y, panel_ancho, panel_alto, "#FFFEFC", "#B97852", 1.4)
     _pdf_texto(comandos, "ANÁLISIS TERCIARIO", panel_x + panel_ancho / 2, secundario_y + panel_alto - 22, 12, "#17131D", True, True)
     _pdf_texto(comandos, "SUMA DE RESULTADOS EN 1 DÍGITO:", panel_x + panel_ancho / 2, secundario_y + panel_alto - 48, 10, "#17131D", True, True)
     visibles = valores[:16]
@@ -668,7 +668,7 @@ def _pdf_pagina_resumen(resultado, titulo):
 
     valores_terciarios = valores_terciarios_colores(resultado)
     total_terciario = sum(valores_terciarios)
-    _pdf_rect(comandos, panel_x, terciario_y, panel_ancho, panel_alto, "#FFFEFC", "#171717", 1.4)
+    _pdf_rect(comandos, panel_x, terciario_y, panel_ancho, panel_alto, "#FFFEFC", "#B97852", 1.4)
     _pdf_texto(comandos, "ANÁLISIS SECUNDARIO", panel_x + panel_ancho / 2, terciario_y + panel_alto - 22, 12, "#17131D", True, True)
     _pdf_texto(comandos, "SUMA DE TODOS LOS NÚMEROS DEL ANÁLISIS PRIMARIO:", panel_x + panel_ancho / 2, terciario_y + panel_alto - 48, 9, "#6F6677", True, True)
     _pdf_fila_suma(comandos, valores_terciarios[:42], panel_x + panel_ancho / 2, terciario_y + panel_alto - 77, 18, panel_ancho - 72)
@@ -805,7 +805,7 @@ def _pdf_paginas_resumen_celular(resultado, titulo):
     total_secundario = sum(valores)
     comandos = [fondo]
     _pdf_encabezado_celular(comandos, titulo, "ANÁLISIS TERCIARIO")
-    _pdf_rect(comandos, 20, 72, 380, 560, "#FFFEFC", "#171717", 1.2)
+    _pdf_rect(comandos, 20, 72, 380, 560, "#FFFEFC", "#B97852", 1.2)
     _pdf_texto(comandos, "SUMA DE RESULTADOS EN 1 DÍGITO", 210, 598, 10, "#17131D", True, True)
     visibles = valores[:48]
     y = _pdf_fila_suma(comandos, visibles, 210, 548, 22, 344)
@@ -836,7 +836,7 @@ def _pdf_paginas_resumen_celular(resultado, titulo):
     total_terciario = sum(valores_terciarios)
     comandos = [fondo]
     _pdf_encabezado_celular(comandos, titulo, "ANÁLISIS SECUNDARIO")
-    _pdf_rect(comandos, 20, 72, 380, 560, "#FFFEFC", "#171717", 1.2)
+    _pdf_rect(comandos, 20, 72, 380, 560, "#FFFEFC", "#B97852", 1.2)
     _pdf_texto(comandos, "SUMA DE TODOS LOS NÚMEROS", 210, 598, 10, "#17131D", True, True)
     _pdf_texto(comandos, "DEL ANÁLISIS PRIMARIO", 210, 582, 9, "#6F6677", True, True)
     visibles = valores_terciarios[:48]
