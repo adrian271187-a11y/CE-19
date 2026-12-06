@@ -7,6 +7,7 @@ from logica.analizador_colores import (
     DIGITO_COLORES,
     analizar_codigo_visual,
     exportar_pdf_colores,
+    exportar_pdf_fecha,
     guardar_historial,
     reducir_numero,
     suma_resultados_colores,
@@ -1795,7 +1796,6 @@ class AnalizadorColoresView:
             self._snack("Primero analiza una fecha.")
             return
         try:
-            from ..logica.analizador_colores import exportar_pdf_fecha
             plataforma = getattr(self.page, "platform", None)
             es_movil = plataforma in (ft.PagePlatform.ANDROID, ft.PagePlatform.IOS)
             archivo = exportar_pdf_fecha(resultado, formato="celular" if es_movil else "pc")
