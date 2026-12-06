@@ -1285,3 +1285,104 @@ def analizar_fecha_nacimiento(dia, mes, anio):
         "digitos_anio": _digitos_str(f"{anio:04d}"),
         "todos":        todos,
     }
+
+
+def exportar_pdf_fecha(resultado_fecha, archivo=None, formato="celular"):
+    """Genera un PDF con el desglose de fecha de nacimiento."""
+    import time
+    from pathlib import Path
+
+    formato = str(formato or "celular").strip().lower()
+    if formato not in {"pc", "celular"}:
+        formato = "celular"
+
+    fecha_str = resultado_fecha.get("fecha_str", "")
+    if archivo is None:
+        slug = fecha_str.replace("/", "-")
+        archivo = ruta_exportacion(
+            f"fecha_{slug}_{int(time.time() * 1000)}.pdf"
+        )
+    Path(archivo).parent.mkdir(parents=True, exist_ok=True)
+
+    if formato == "celular":
+        ancho, alto = 420, 744
+    else:
+        ancho, alto = 842, 595
+
+    cx = ancho // 2
+    margen = 24
+    COLOR_TEXTO = "#B97852"
+    COLOR_TITULO = "#9B72CC"
+    COLOR_FONDO = "#FAF7FF"
+    COLOR_BORDE = "#D8C8F0"
+    COLOR_PANEL = "#FAF7FF"
+
+    comandos = [
+        f"{ancho / 255:.3f} {alto / 595 * 0.980:.3f} 1.000 rg 0 0 {ancho} {alto} re f".encode(),
+    ]
+
+    # Título
+    _pdf_texto(comandos, "CÓDIGO ESCONDIDO 19", cx, alto - 30, 14, COLOR_TITULO, True, True)
+    _pdf_texto(comandos, "FECHA DE NACIMIENTO", cx, alto - 48, 10, COLOR_TEXTO, True, True)
+    _pdf_texto(comandos, fecha_str, cx, alto - 66, 20, COLOR_TITULO, True, True)
+    _pdf_rect(comandos, margen, alto - 74, ancho - margen * 2, 1.5, COLOR_BORDE, COLOR_BORDE, 0)
+
+    # Componentes
+    comp_y = alto - 100
+    for label, key_d, key_i in [("DÍA", "digitos_dia", "dia"), ("MES", "digitos_mes", "mes"), ("AÑO", "digitos_anio", "anio")]:
+        info = resultado_fecha[key_i]
+        digitos = resultado_fecha[key_d]
+        pasos = info.get("pasos", [])
+        hex_c = info["hex"]
+        nombre = info["color"]
+        if nombre == "PURPURA":
+            nombre = "LILA"
+
+        suma_str = "+".join(str(d["valor"]) for d in digitos)
+        if len(pasos) > 1:
+            eq = f"{suma_str} = {pasos[0]}"
+            for i in range(len(pasos) - 1):
+                eq += f" > {pasos[i+1]}"
+        else:
+            eq = f"{suma_str} = {info['reducido']}"
+
+        _pdf_rect(comandos, margen, comp_y - 36, ancho - margen * 2, 44, COLOR_PANEL, COLOR_BORDE, 1)
+        _pdf_texto(comandos, label, margen + 10, comp_y - 10, 9, COLOR_TITULO, True)
+        _pdf_texto(comandos, eq, margen + 60, comp_y - 10, 11, COLOR_TEXTO, False)
+        _pdf_rect(comandos, ancho - 110, comp_y - 30, 86, 36, hex_c, hex_c, 0)
+        txt_c = _color_texto_para(hex_c)
+        _pdf_texto(comandos, nombre, ancho - 67, comp_y - 15, 9, txt_c, True, True)
+        _pdf_texto(comandos, str(info["reducido"]), ancho - 67, comp_y - 28, 14, txt_c, True, True)
+        comp_y -= 56
+
+    # Suma total
+    todos_digitos = resultado_fecha["digitos_dia"] + resultado_fecha["digitos_mes"] + resultado_fecha["digitos_anio"]
+    todos = resultado_fecha.get("todos", 0)
+    vida = resultado_fecha["vida"]
+    vida_pasos = vida.get("pasos", [])
+
+    _pdf_rect(comandos, margen, comp_y - 68, ancho - margen * 2, 76, COLOR_PANEL, COLOR_TITULO, 1.4)
+    _pdf_texto(comandos, "SUMA TOTAL DE DÍGITOS", cx, comp_y + 2, 10, COLOR_TITULO, True, True)
+    vals = [d["valor"] for d in todos_digitos]
+    _pdf_fila_suma(comandos, vals, cx, comp_y - 36, 22, ancho - margen * 2 - 20, todos)
+
+    # Reducción final
+    if len(vida_pasos) > 1:
+        red_txt = "  >  ".join(str(p) for p in vida_pasos)
+        _pdf_texto(comandos, red_txt, cx, comp_y - 62, 11, COLOR_TEXTO, True, True)
+    comp_y -= 90
+
+    # Color de Vida
+    vida_hex = vida["hex"]
+    vida_nombre = vida["color"]
+    if vida_nombre == "PURPURA":
+        vida_nombre = "LILA"
+    vida_txt = _color_texto_para(vida_hex)
+    cv_alto = 110
+    _pdf_rect(comandos, margen, comp_y - cv_alto, ancho - margen * 2, cv_alto, vida_hex, vida_hex, 0)
+    _pdf_texto(comandos, "COLOR DE VIDA", cx, comp_y - 20, 11, vida_txt, True, True)
+    _pdf_texto(comandos, vida_nombre, cx, comp_y - 46, 18, vida_txt, True, True)
+    _pdf_texto(comandos, str(vida["reducido"]), cx, comp_y - 80, 36, vida_txt, True, True)
+
+    paginas = [comandos]
+    return _pdf_guardar(paginas, archivo, ancho, alto)
