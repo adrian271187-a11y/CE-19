@@ -1252,6 +1252,22 @@ def analizar_fecha_nacimiento(dia, mes, anio):
             "hex":      color["hex"],
         }
 
+    def _digitos_str(cadena):
+        """Convierte una cadena de dígitos en lista de bloques con su color."""
+        bloques = []
+        for d in cadena:
+            d_int = int(d)
+            color = DIGITO_COLORES[d_int]
+            bloques.append({
+                "letra":          d,
+                "valor":          d_int,
+                "reducido":       d_int,
+                "color":          color["nombre"],
+                "hex":            color["hex"],
+                "digitos_colores": [],
+            })
+        return bloques
+
     todos = (
         sum(int(d) for d in f"{dia:02d}")
         + sum(int(d) for d in f"{mes:02d}")
@@ -1259,9 +1275,13 @@ def analizar_fecha_nacimiento(dia, mes, anio):
     )
 
     return {
-        "dia":       _analizar(dia),
-        "mes":       _analizar(mes),
-        "anio":      _analizar(_suma_digitos_numero(anio)),
-        "vida":      _analizar(todos),
-        "fecha_str": f"{dia:02d}/{mes:02d}/{anio:04d}",
+        "dia":          _analizar(dia),
+        "mes":          _analizar(mes),
+        "anio":         _analizar(_suma_digitos_numero(anio)),
+        "vida":         _analizar(todos),
+        "fecha_str":    f"{dia:02d}/{mes:02d}/{anio:04d}",
+        "digitos_dia":  _digitos_str(f"{dia:02d}"),
+        "digitos_mes":  _digitos_str(f"{mes:02d}"),
+        "digitos_anio": _digitos_str(f"{anio:04d}"),
+        "todos":        todos,
     }
