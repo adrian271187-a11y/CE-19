@@ -1,3 +1,42 @@
+name: Build Codicolor Windows
+
+on:
+  push:
+    branches: [main, master]
+    tags:
+      - "codicolor-*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: codicolor
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Flet
+        run: pip install flet==0.85.3 pillow certifi
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.41.7"
+          channel: stable
+
+      - name: Set UTF-8 console
+        run: chcp 65001
+        shell: cmd
+
       - name: Build Windows
         env:
           PYTHONUTF8: "1"
@@ -6,3 +45,70 @@
           flet build windows `
             --project "CODICOLOR" `
             --org "com.codigoescondido19"
+
+      - name: Sign executable (certificado autofirmado)
+        shell: pwsh
+        working-directory: codicolor
+        run: |
+          # Crear certificado de firma de código
+          $cert = New-SelfSignedCertificate `
+            -Subject "CN=Codigo Escondido 19, O=Codigo Escondido 19, C=CR" `
+            -Type CodeSigning `
+            -KeyUsage DigitalSignature `
+            -FriendlyName "Codicolor Code Signing" `
+            -CertStoreLocation "Cert:\CurrentUser\My" `
+            -HashAlgorithm SHA256 `
+            -NotAfter (Get-Date).AddYears(5)
+
+          $pfxPass = ConvertTo-SecureString -String "Codicolor2024!" -Force -AsPlainText
+          $pfxPath = "$env:TEMP\codicolor_sign.pfx"
+          Export-PfxCertificate -Cert $cert -FilePath $pfxPath -Password $pfxPass | Out-Null
+
+          # Instalar el cert en Trusted Publishers para que Windows lo reconozca
+          $trustedStore = [System.Security.Cryptography.X509Certificates.X509Store]::new(
+            "TrustedPublisher", "LocalMachine")
+          $trustedStore.Open("ReadWrite")
+          $trustedStore.Add($cert)
+          $trustedStore.Close()
+
+          # Buscar signtool
+          $signtool = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin" `
+            -Filter "signtool.exe" -Recurse | Sort-Object FullName -Descending |
+            Select-Object -First 1 -ExpandProperty FullName
+
+          # Firmar el ejecutable principal
+          $exePath = Get-ChildItem -Recurse "build\windows" -Filter "CODICOLOR.exe" |
+            Select-Object -First 1 -ExpandProperty FullName
+          Write-Host "Firmando: $exePath"
+          & $signtool sign /f $pfxPath /p "Codicolor2024!" /fd SHA256 /td SHA256 `
+            /tr "http://timestamp.digicert.com" /d "Codicolor" "$exePath"
+
+          # Firmar también las DLLs principales si existen
+          Get-ChildItem -Recurse "build\windows" -Filter "*.dll" |
+            ForEach-Object {
+              try {
+                & $signtool sign /f $pfxPath /p "Codicolor2024!" /fd SHA256 /q "$($_.FullName)"
+              } catch {}
+            }
+
+      - name: List build output
+        run: Get-ChildItem -Recurse build\windows | Select-Object FullName
+
+      - name: Zip Windows build
+        run: Compress-Archive -Path build\windows\* -DestinationPath codicolor-windows.zip
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: codicolor-windows
+          path: codicolor/codicolor-windows.zip
+
+      - name: Release Windows
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: codicolor-latest
+          name: "Codicolor — Latest Build"
+          prerelease: false
+          files: codicolor/codicolor-windows.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
