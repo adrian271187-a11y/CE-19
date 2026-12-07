@@ -108,6 +108,91 @@ ESPERA_SELECTOR_COLOR_TEXTO = 1.35
 ESPERA_SELECTOR_COLOR_OBJETIVO = 0.05
 MARCADOR_COMENTARIO = " \u270E "
 ULTIMA_LECTURA_ARCHIVO = Path("datos/ultima_lectura_biblia.json")
+# Divisiones del TANAJ (Antiguo Testamento)
+LIBROS_TORA = [
+    "Génesis", "Éxodo", "Levítico", "Números", "Deuteronomio",
+]
+LIBROS_PROFETAS = [
+    "Josué", "Jueces", "1 Samuel", "2 Samuel", "1 Reyes", "2 Reyes",
+    "Isaías", "Jeremías", "Lamentaciones de Jeremías", "Ezequiel", "Daniel",
+    "Oseas", "Joel", "Amós", "Abdías", "Jonás", "Miqueas",
+    "Nahúm", "Habacuc", "Sofonías", "Hageo", "Zacarías", "Malaquías",
+]
+LIBROS_ESCRITOS = [
+    "Rut", "1 Crónicas", "2 Crónicas", "Esdras", "Nehemías", "Ester",
+    "Job", "Salmos", "Proverbios", "Eclesiastés", "Cantar de los Cantares",
+]
+LIBROS_ANTIGUO_TESTAMENTO = set(LIBROS_TORA + LIBROS_PROFETAS + LIBROS_ESCRITOS)
+SECCIONES_ANTIGUO = {
+    "Tora": {
+        "libros": LIBROS_TORA,
+        "titulo": "Torá — Ley — Pentateuco",
+        "subtitulo": "Los 5 primeros libros",
+        "color_fondo": "#24AE52",
+        "color_texto": "#FFFFFF",
+        "icono": "📜",
+    },
+    "Profetas": {
+        "libros": LIBROS_PROFETAS,
+        "titulo": "Profetas — Nevi'im",
+        "subtitulo": "Profetas anteriores y posteriores",
+        "color_fondo": "#FF7A24",
+        "color_texto": "#FFFFFF",
+        "icono": "🔥",
+    },
+    "Escritos": {
+        "libros": LIBROS_ESCRITOS,
+        "titulo": "Escritos — Ketuvim",
+        "subtitulo": "Poesía, sabiduría e historia",
+        "color_fondo": "#C9A0DC",
+        "color_texto": "#FFFFFF",
+        "icono": "✍️",
+    },
+}
+# Secciones del Nuevo Testamento
+LIBROS_EVANGELIOS = ["Mateo", "Marcos", "Lucas", "Juan"]
+LIBROS_HISTORICOS_NT = ["Hechos"]
+LIBROS_EPISTOLAS = [
+    "Romanos", "1 Corintios", "2 Corintios", "Gálatas", "Efesios",
+    "Filipenses", "Colosenses", "1 Tesalonicenses", "2 Tesalonicenses",
+    "1 Timoteo", "2 Timoteo", "Tito", "Filemón",
+    "Hebreos", "Santiago", "1 Pedro", "2 Pedro", "1 Juan", "2 Juan", "3 Juan", "Judas",
+]
+LIBROS_PROFETICOS_NT = ["Apocalipsis"]
+SECCIONES_NUEVO = {
+    "Evangelios": {
+        "libros": LIBROS_EVANGELIOS,
+        "titulo": "Evangelios",
+        "subtitulo": "Mateo · Marcos · Lucas · Juan",
+        "color_fondo": "#24AE52",
+        "color_texto": "#FFFFFF",
+        "icono": "✝️",
+    },
+    "Históricos": {
+        "libros": LIBROS_HISTORICOS_NT,
+        "titulo": "Históricos",
+        "subtitulo": "Hechos de los Apóstoles",
+        "color_fondo": "#FF7A24",
+        "color_texto": "#FFFFFF",
+        "icono": "📖",
+    },
+    "Epístolas": {
+        "libros": LIBROS_EPISTOLAS,
+        "titulo": "Epístolas",
+        "subtitulo": "Cartas paulinas y generales",
+        "color_fondo": "#C9A0DC",
+        "color_texto": "#FFFFFF",
+        "icono": "✉️",
+    },
+    "Proféticos": {
+        "libros": LIBROS_PROFETICOS_NT,
+        "titulo": "Proféticos",
+        "subtitulo": "Apocalipsis",
+        "color_fondo": "#F01824",
+        "color_texto": "#FFFFFF",
+        "icono": "🔮",
+    },
+}
 LIBROS_PALABRAS_CORDERO = {"mateo", "marcos", "lucas", "juan", "apocalipsis"}
 COLOR_PALABRAS_CORDERO = "#C1121F"
 HISTORIAL_REFERENCIAS_ARCHIVO = Path("datos/historial_referencias_biblia.json")
@@ -204,7 +289,9 @@ class BibliaView:
             ultima_lectura.get("tamano_fuente")
         )
         self.aviso_aceptado = False
-        self.modo_vista = ultima_lectura.get("modo") or "Libros"
+        self.modo_vista = ultima_lectura.get("modo") or "Testamentos"
+        self.testamento_actual = ultima_lectura.get("testamento") or None
+        self.seccion_actual = ultima_lectura.get("seccion") or None
         self.seccion_movil = "lectura"
         self.objetivo_color = None
         self.objetivo_color_control = None
@@ -389,6 +476,8 @@ class BibliaView:
                         "libro": self.libro_actual,
                         "capitulo": self.capitulo_actual,
                         "modo": self.modo_vista,
+                        "testamento": self.testamento_actual,
+                        "seccion": self.seccion_actual,
                         "tamano_fuente": self.tamano_fuente_lectura,
                     },
                     ensure_ascii=False,
@@ -455,8 +544,8 @@ class BibliaView:
         if self.capitulo_actual < 1 or self.capitulo_actual > cantidad_capitulos:
             self.capitulo_actual = 1
 
-        if self.modo_vista not in ("Libros", "Capitulos", "Libro", "Versiculos"):
-            self.modo_vista = "Libros"
+        if self.modo_vista not in ("Testamentos", "Secciones", "Libros", "Capitulos", "Libro", "Versiculos"):
+            self.modo_vista = "Testamentos"
 
         if hasattr(self, "dropdown_libro"):
             self.dropdown_libro.value = self.libro_actual
@@ -3199,8 +3288,16 @@ class BibliaView:
             return
 
         if not self.modo_vista or self.modo_vista == "Completa":
-            self.modo_vista = "Libros"
-            self._render_libros()
+            self.modo_vista = "Testamentos"
+            self._render_testamentos()
+            return
+
+        if self.modo_vista == "Testamentos":
+            self._render_testamentos()
+            return
+
+        if self.modo_vista == "Secciones":
+            self._render_secciones()
             return
 
         if self.modo_vista == "Libros":
@@ -3252,24 +3349,123 @@ class BibliaView:
                 )
             )
 
-    def _render_libros(self):
+    def _render_testamentos(self):
         self.panel_lectura.controls.append(
-            ft.Text(
-                "Seleccione un libro",
-                weight=ft.FontWeight.BOLD,
-            )
+            ft.Text("Seleccione un Testamento", size=18, weight=ft.FontWeight.BOLD, color="#B97852")
+        )
+        self.panel_lectura.controls.append(
+            ft.Column(spacing=16, controls=[
+                ft.GestureDetector(
+                    on_tap=lambda e: self._seleccionar_testamento("Antiguo"),
+                    content=ft.Container(
+                        border_radius=16, bgcolor="#24AE52",
+                        padding=ft.padding.symmetric(vertical=32, horizontal=20),
+                        content=ft.Column(horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=8, controls=[
+                            ft.Text("📜", size=48),
+                            ft.Text("Antiguo Testamento", size=22, weight=ft.FontWeight.BOLD, color="#FFFFFF", text_align=ft.TextAlign.CENTER),
+                            ft.Text("Torá · Profetas · Escritos", size=14, color="#FFFFFF", text_align=ft.TextAlign.CENTER, opacity=0.9),
+                        ]),
+                    ),
+                ),
+                ft.GestureDetector(
+                    on_tap=lambda e: self._seleccionar_testamento("Nuevo"),
+                    content=ft.Container(
+                        border_radius=16, bgcolor="#FFF300",
+                        padding=ft.padding.symmetric(vertical=32, horizontal=20),
+                        content=ft.Column(horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=8, controls=[
+                            ft.Text("✝️", size=48),
+                            ft.Text("Nuevo Testamento", size=22, weight=ft.FontWeight.BOLD, color="#B97852", text_align=ft.TextAlign.CENTER),
+                            ft.Text("Evangelios · Cartas · Apocalipsis", size=14, color="#B97852", text_align=ft.TextAlign.CENTER, opacity=0.85),
+                        ]),
+                    ),
+                ),
+            ])
         )
 
+    def _seleccionar_testamento(self, testamento: str):
+        self.testamento_actual = testamento
+        self.seccion_actual = None
+        self.modo_vista = "Secciones"
+        self._guardar_ultima_lectura()
+        self._refrescar_lectura_actual()
+
+    def _render_secciones(self):
+        es_antiguo = self.testamento_actual == "Antiguo"
+        titulo_header = "Antiguo Testamento" if es_antiguo else "Nuevo Testamento"
+        secciones = SECCIONES_ANTIGUO if es_antiguo else SECCIONES_NUEVO
         self.panel_lectura.controls.append(
-            ft.Row(
-                wrap=True,
-                spacing=8,
-                run_spacing=8,
-                controls=[
-                    self._tarjeta_libro(libro)
-                    for libro in self.libros
-                ],
+            ft.Row(controls=[
+                ft.IconButton(icon=ft.Icons.ARROW_BACK, icon_color="#B97852", on_click=lambda e: self._volver_a_testamentos()),
+                ft.Text(titulo_header, size=18, weight=ft.FontWeight.BOLD, color="#B97852"),
+            ])
+        )
+        controles = []
+        for nombre_seccion, datos in secciones.items():
+            controles.append(
+                ft.GestureDetector(
+                    on_tap=lambda e, n=nombre_seccion: self._seleccionar_seccion(n),
+                    content=ft.Container(
+                        border_radius=16, bgcolor=datos["color_fondo"],
+                        padding=ft.padding.symmetric(vertical=28, horizontal=20),
+                        content=ft.Column(horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=6, controls=[
+                            ft.Text(datos["icono"], size=40),
+                            ft.Text(datos["titulo"], size=18, weight=ft.FontWeight.BOLD, color=datos["color_texto"], text_align=ft.TextAlign.CENTER),
+                            ft.Text(datos["subtitulo"], size=13, color=datos["color_texto"], text_align=ft.TextAlign.CENTER, opacity=0.9),
+                            ft.Text(f"{len(datos['libros'])} libro{'s' if len(datos['libros']) != 1 else ''}", size=12, color=datos["color_texto"], text_align=ft.TextAlign.CENTER, opacity=0.75),
+                        ]),
+                    ),
+                )
             )
+        self.panel_lectura.controls.append(ft.Column(spacing=14, controls=controles))
+
+    def _seleccionar_seccion(self, seccion: str):
+        self.seccion_actual = seccion
+        self.modo_vista = "Libros"
+        self._guardar_ultima_lectura()
+        self._refrescar_lectura_actual()
+
+    def _volver_a_testamentos(self):
+        self.modo_vista = "Testamentos"
+        self.testamento_actual = None
+        self.seccion_actual = None
+        self._guardar_ultima_lectura()
+        self._refrescar_lectura_actual()
+
+    def _volver_desde_libros(self):
+        if self.testamento_actual == "Antiguo":
+            self.modo_vista = "Secciones"
+        else:
+            self.modo_vista = "Testamentos"
+        self._guardar_ultima_lectura()
+        self._refrescar_lectura_actual()
+
+    def _render_libros(self):
+        secciones_map = SECCIONES_ANTIGUO if self.testamento_actual == "Antiguo" else SECCIONES_NUEVO
+        nombres_filtro = None
+        if self.seccion_actual:
+            sec = secciones_map.get(self.seccion_actual)
+            if sec:
+                nombres_filtro = set(sec["libros"])
+
+        libros_visibles = (
+            [l for l in self.libros if l["nombre"] in nombres_filtro]
+            if nombres_filtro is not None else self.libros
+        )
+
+        titulo = "Seleccione un libro"
+        if self.seccion_actual:
+            titulo = secciones_map.get(self.seccion_actual, {}).get("titulo", titulo)
+
+        self.panel_lectura.controls.append(
+            ft.Row(controls=[
+                ft.IconButton(icon=ft.Icons.ARROW_BACK, icon_color="#B97852", on_click=lambda e: self._volver_desde_libros()),
+                ft.Text(titulo, size=16, weight=ft.FontWeight.BOLD, color="#B97852"),
+            ])
+        )
+        self.panel_lectura.controls.append(
+            ft.Row(wrap=True, spacing=8, run_spacing=8, controls=[
+                self._tarjeta_libro(libro) for libro in libros_visibles
+            ])
         )
 
     def _tarjeta_libro(self, libro):
@@ -5187,6 +5383,12 @@ class BibliaView:
             self.modo_vista = "Capitulos"
         elif self.modo_vista == "Capitulos":
             self.modo_vista = "Libros"
+        elif self.modo_vista == "Libros":
+            self._volver_desde_libros()
+            return
+        elif self.modo_vista == "Secciones":
+            self._volver_a_testamentos()
+            return
         else:
             return
 
