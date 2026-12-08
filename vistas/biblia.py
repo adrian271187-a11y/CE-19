@@ -3580,11 +3580,16 @@ class BibliaView:
             for i, (texto, accion) in enumerate(sub_migas):
                 if accion:
                     migas_row.append(
-                        ft.TextButton(texto, on_click=accion,
-                            style=ft.ButtonStyle(
+                        ft.GestureDetector(
+                            mouse_cursor=ft.MouseCursor.CLICK,
+                            on_tap=accion,
+                            content=ft.Text(
+                                texto,
+                                size=12,
+                                weight=ft.FontWeight.BOLD,
                                 color="#2E7D32",
-                                padding=ft.Padding(top=0, bottom=0, left=2, right=2)
-                            ))
+                            ),
+                        )
                     )
                 else:
                     migas_row.append(ft.Text(texto, size=12, weight=ft.FontWeight.BOLD, color="#444"))
@@ -3734,30 +3739,43 @@ class BibliaView:
         color_base = "#4CAF50" if self.testamento_actual == "Antiguo" else "#FF7A24"
 
         borde_color = "#2E7D32" if self.testamento_actual == "Antiguo" else "#C75000"
-        botones = []
-        for indice in range(1, total_caps + 1):
-            botones.append(
-                ft.Container(
+
+        def _boton_cap(num):
+            def _ir(e):
+                self.ir_a_capitulo(num)
+            return ft.GestureDetector(
+                mouse_cursor=ft.MouseCursor.CLICK,
+                on_tap=_ir,
+                content=ft.Container(
                     width=52, height=42,
                     border_radius=8,
                     bgcolor=color_base,
                     border=ft.Border.all(2, borde_color),
-                    tooltip=f"Capítulo {indice}",
-                    on_click=lambda e, c=indice: self.ir_a_capitulo(c),
+                    tooltip=f"Capítulo {num}",
                     content=ft.Text(
-                        str(indice),
+                        str(num),
                         size=15,
                         weight=ft.FontWeight.BOLD,
                         color="#FFFFFF",
                         text_align=ft.TextAlign.CENTER,
                     ),
-                )
+                ),
             )
+
+        filas = []
+        fila_actual = []
+        for i in range(1, total_caps + 1):
+            fila_actual.append(_boton_cap(i))
+            if len(fila_actual) == 10:
+                filas.append(ft.Row(spacing=8, controls=fila_actual))
+                fila_actual = []
+        if fila_actual:
+            filas.append(ft.Row(spacing=8, controls=fila_actual))
 
         self.panel_lectura.controls.append(
             ft.Container(
                 padding=ft.Padding(top=8, bottom=8, left=4, right=4),
-                content=ft.Row(wrap=True, spacing=8, run_spacing=8, controls=botones),
+                content=ft.Column(spacing=8, controls=filas),
             )
         )
 
@@ -4590,29 +4608,43 @@ class BibliaView:
             total_vers = len(capitulo)
             color_base = "#4CAF50" if self.testamento_actual == "Antiguo" else "#FF7A24"
             color_borde = "#2E7D32" if self.testamento_actual == "Antiguo" else "#C75000"
-            botones_vers = []
-            for v in range(1, total_vers + 1):
-                botones_vers.append(
-                    ft.Container(
+
+            def _boton_vers(num):
+                def _ir(e):
+                    self._ir_a_versiculo_directo(num)
+                return ft.GestureDetector(
+                    mouse_cursor=ft.MouseCursor.CLICK,
+                    on_tap=_ir,
+                    content=ft.Container(
                         width=44, height=36,
                         border_radius=6,
                         bgcolor=color_base,
                         border=ft.Border.all(2, color_borde),
-                        tooltip=f"Versículo {v}",
-                        on_click=lambda e, vn=v: self._ir_a_versiculo_directo(vn),
+                        tooltip=f"Versículo {num}",
                         content=ft.Text(
-                            str(v),
+                            str(num),
                             size=13,
                             weight=ft.FontWeight.BOLD,
                             color="#FFFFFF",
                             text_align=ft.TextAlign.CENTER,
                         ),
-                    )
+                    ),
                 )
+
+            filas_v = []
+            fila_v = []
+            for v in range(1, total_vers + 1):
+                fila_v.append(_boton_vers(v))
+                if len(fila_v) == 10:
+                    filas_v.append(ft.Row(spacing=6, controls=fila_v))
+                    fila_v = []
+            if fila_v:
+                filas_v.append(ft.Row(spacing=6, controls=fila_v))
+
             self.panel_lectura.controls.append(
                 ft.Container(
                     padding=ft.Padding(top=4, bottom=8, left=4, right=4),
-                    content=ft.Row(wrap=True, spacing=6, run_spacing=6, controls=botones_vers),
+                    content=ft.Column(spacing=6, controls=filas_v),
                 )
             )
         parrafos = BibliaService.obtener_parrafos(self.libro_actual, self.capitulo_actual)
