@@ -3355,31 +3355,39 @@ class BibliaView:
                 border=ft.Border.all(3, "#FF7A24"),
                 border_radius=20,
                 padding=ft.Padding(top=20, bottom=20, left=16, right=16),
-                content=ft.Column(spacing=16, controls=[
+                content=ft.Row(spacing=12, controls=[
                     ft.GestureDetector(
                         on_tap=lambda e: self._seleccionar_testamento("Antiguo"),
-                        content=ft.Container(
-                            border_radius=12,
-                            bgcolor="#8BC34A",
-                            border=ft.Border.all(3, "#4CAF50"),
-                            padding=ft.Padding(top=28, bottom=28, left=20, right=20),
-                            content=ft.Column(horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=8, controls=[
-                                ft.Image(src="biblia_antiguo_testamento.jpg", width=120, height=120, fit="contain"),
-                                ft.Text("ANTIGUO TESTAMENTO", size=20, weight=ft.FontWeight.BOLD, color="#2E7D32", text_align=ft.TextAlign.CENTER),
-                                ft.Text("LEY TORA TANAJ", size=14, weight=ft.FontWeight.BOLD, color="#2E7D32", text_align=ft.TextAlign.CENTER),
-                            ]),
+                        content=ft.Tooltip(
+                            message="Ir al Antiguo Testamento (TANAJ)",
+                            content=ft.Container(
+                                expand=True,
+                                border_radius=12,
+                                bgcolor="#8BC34A",
+                                border=ft.Border.all(3, "#4CAF50"),
+                                padding=ft.Padding(top=20, bottom=20, left=12, right=12),
+                                content=ft.Column(horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=8, controls=[
+                                    ft.Image(src="biblia_antiguo_testamento.jpg", width=90, height=90, fit="contain"),
+                                    ft.Text("ANTIGUO TESTAMENTO", size=14, weight=ft.FontWeight.BOLD, color="#2E7D32", text_align=ft.TextAlign.CENTER),
+                                    ft.Text("LEY TORA TANAJ", size=11, weight=ft.FontWeight.BOLD, color="#2E7D32", text_align=ft.TextAlign.CENTER),
+                                ]),
+                            ),
                         ),
                     ),
                     ft.GestureDetector(
                         on_tap=lambda e: self._seleccionar_testamento("Nuevo"),
-                        content=ft.Container(
-                            border_radius=12,
-                            bgcolor="#FFF300",
-                            padding=ft.Padding(top=28, bottom=28, left=20, right=20),
-                            content=ft.Column(horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=8, controls=[
-                                ft.Image(src="biblia_nuevo_testamento.jpg", width=120, height=120, fit="contain"),
-                                ft.Text("NUEVO TESTAMENTO", size=20, weight=ft.FontWeight.BOLD, color="#FF7A24", text_align=ft.TextAlign.CENTER),
-                            ]),
+                        content=ft.Tooltip(
+                            message="Ir al Nuevo Testamento",
+                            content=ft.Container(
+                                expand=True,
+                                border_radius=12,
+                                bgcolor="#FFF300",
+                                padding=ft.Padding(top=20, bottom=20, left=12, right=12),
+                                content=ft.Column(horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=8, controls=[
+                                    ft.Image(src="biblia_nuevo_testamento.jpg", width=90, height=90, fit="contain"),
+                                    ft.Text("NUEVO TESTAMENTO", size=14, weight=ft.FontWeight.BOLD, color="#FF7A24", text_align=ft.TextAlign.CENTER),
+                                ]),
+                            ),
                         ),
                     ),
                 ])
@@ -3503,18 +3511,21 @@ class BibliaView:
         for nombre_sec, abrev in tabs_map.items():
             activo = self.seccion_actual == nombre_sec
             tabs.append(
-                ft.GestureDetector(
-                    on_tap=lambda e, s=nombre_sec: self._ir_a_seccion(s),
-                    content=ft.Container(
-                        padding=ft.Padding(top=4, bottom=4, left=8, right=8),
-                        border_radius=6,
-                        bgcolor=color_btn_at if activo else "#E8F5E9",
-                        border=ft.Border.all(2, color_borde_at),
-                        content=ft.Text(
-                            abrev,
-                            size=13,
-                            weight=ft.FontWeight.BOLD,
-                            color="#FFFFFF" if activo else color_borde_at,
+                ft.Tooltip(
+                    message=nombre_sec,
+                    content=ft.GestureDetector(
+                        on_tap=lambda e, s=nombre_sec: self._ir_a_seccion(s),
+                        content=ft.Container(
+                            padding=ft.Padding(top=4, bottom=4, left=8, right=8),
+                            border_radius=6,
+                            bgcolor=color_btn_at if activo else "#E8F5E9",
+                            border=ft.Border.all(2, color_borde_at),
+                            content=ft.Text(
+                                abrev,
+                                size=13,
+                                weight=ft.FontWeight.BOLD,
+                                color="#FFFFFF" if activo else color_borde_at,
+                            ),
                         ),
                     ),
                 )
@@ -3522,22 +3533,40 @@ class BibliaView:
 
         fila_tabs = ft.Row(
             controls=[
-                ft.GestureDetector(
-                    on_tap=self._ir_a_at,
-                    content=ft.Container(
-                        width=26, height=26, border_radius=5,
-                        bgcolor=color_btn_at,
-                        border=ft.Border.all(2, color_borde_at),
-                    )
+                ft.Tooltip(
+                    message="Panel Principal",
+                    content=ft.GestureDetector(
+                        on_tap=self._volver_a_testamentos,
+                        content=ft.Container(
+                            width=26, height=26, border_radius=5,
+                            bgcolor="#FF7A24",
+                            border=ft.Border.all(2, "#C75000"),
+                            content=ft.Text("P", size=12, weight=ft.FontWeight.BOLD, color="#FFFFFF", text_align=ft.TextAlign.CENTER),
+                        ),
+                    ),
+                ),
+                ft.Tooltip(
+                    message="Antiguo Testamento",
+                    content=ft.GestureDetector(
+                        on_tap=self._ir_a_at,
+                        content=ft.Container(
+                            width=26, height=26, border_radius=5,
+                            bgcolor=color_btn_at,
+                            border=ft.Border.all(2, color_borde_at),
+                        ),
+                    ),
                 ),
                 ft.Row(controls=tabs, spacing=4, expand=True),
-                ft.GestureDetector(
-                    on_tap=self._ir_a_nt,
-                    content=ft.Container(
-                        width=26, height=26, border_radius=5,
-                        bgcolor="#FFF300",
-                        border=ft.Border.all(2, "#FF7A24"),
-                    )
+                ft.Tooltip(
+                    message="Nuevo Testamento",
+                    content=ft.GestureDetector(
+                        on_tap=self._ir_a_nt,
+                        content=ft.Container(
+                            width=26, height=26, border_radius=5,
+                            bgcolor="#FFF300",
+                            border=ft.Border.all(2, "#FF7A24"),
+                        ),
+                    ),
                 ),
             ],
             alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
