@@ -3364,7 +3364,7 @@ class BibliaView:
                             border=ft.Border.all(3, "#4CAF50"),
                             padding=ft.Padding(top=28, bottom=28, left=20, right=20),
                             content=ft.Column(horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=8, controls=[
-                                ft.Image(src="assets/biblia_antiguo_testamento.jpg", width=120, height=120, fit="contain"),
+                                ft.Image(src="biblia_antiguo_testamento.jpg", width=120, height=120, fit="contain"),
                                 ft.Text("ANTIGUO TESTAMENTO", size=20, weight=ft.FontWeight.BOLD, color="#2E7D32", text_align=ft.TextAlign.CENTER),
                                 ft.Text("LEY TORA TANAJ", size=14, weight=ft.FontWeight.BOLD, color="#2E7D32", text_align=ft.TextAlign.CENTER),
                             ]),
@@ -3377,7 +3377,7 @@ class BibliaView:
                             bgcolor="#FFF300",
                             padding=ft.Padding(top=28, bottom=28, left=20, right=20),
                             content=ft.Column(horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=8, controls=[
-                                ft.Image(src="assets/biblia_nuevo_testamento.jpg", width=120, height=120, fit="contain"),
+                                ft.Image(src="biblia_nuevo_testamento.jpg", width=120, height=120, fit="contain"),
                                 ft.Text("NUEVO TESTAMENTO", size=20, weight=ft.FontWeight.BOLD, color="#FF7A24", text_align=ft.TextAlign.CENTER),
                             ]),
                         ),
@@ -3417,7 +3417,6 @@ class BibliaView:
                                     border_radius=12,
                                     bgcolor="#00000022",
                                     content=ft.Text(datos["icono"], size=36, text_align=ft.TextAlign.CENTER),
-                                    alignment=ft.alignment.center,
                                 ),
                                 ft.Column(
                                     expand=True,
@@ -3428,7 +3427,7 @@ class BibliaView:
                                         ft.Text(f"{len(datos['libros'])} libro{'s' if len(datos['libros']) != 1 else ''}", size=11, color=datos["color_texto"], opacity=0.7),
                                     ],
                                 ),
-                                ft.Icon(ft.icons.CHEVRON_RIGHT, color=datos["color_texto"], opacity=0.6, size=24),
+                                ft.Text("›", size=24, color=datos["color_texto"], opacity=0.6),
                             ],
                         ),
                     ),
@@ -6386,7 +6385,6 @@ class BibliaView:
                                 color=texto_color if p == pagina else TEXTO_PRINCIPAL,
                                 text_align=ft.TextAlign.CENTER,
                             ),
-                            alignment=ft.alignment.center,
                         )
                         for p in range(total_paginas)
                     ]
