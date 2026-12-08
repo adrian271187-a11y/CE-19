@@ -3351,35 +3351,39 @@ class BibliaView:
 
     def _render_testamentos(self):
         self.panel_lectura.controls.append(
-            ft.Text("Seleccione un Testamento", size=18, weight=ft.FontWeight.BOLD, color="#B97852")
-        )
-        self.panel_lectura.controls.append(
-            ft.Column(spacing=16, controls=[
-                ft.GestureDetector(
-                    on_tap=lambda e: self._seleccionar_testamento("Antiguo"),
-                    content=ft.Container(
-                        border_radius=16, bgcolor="#24AE52",
-                        padding=ft.Padding(top=32, bottom=32, left=20, right=20),
-                        content=ft.Column(horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=8, controls=[
-                            ft.Text("📜", size=48),
-                            ft.Text("Antiguo Testamento", size=22, weight=ft.FontWeight.BOLD, color="#FFFFFF", text_align=ft.TextAlign.CENTER),
-                            ft.Text("Torá · Profetas · Escritos", size=14, color="#FFFFFF", text_align=ft.TextAlign.CENTER, opacity=0.9),
-                        ]),
+            ft.Container(
+                border=ft.Border.all(3, "#FF7A24"),
+                border_radius=20,
+                padding=ft.Padding(top=20, bottom=20, left=16, right=16),
+                content=ft.Column(spacing=16, controls=[
+                    ft.GestureDetector(
+                        on_tap=lambda e: self._seleccionar_testamento("Antiguo"),
+                        content=ft.Container(
+                            border_radius=12,
+                            bgcolor="#8BC34A",
+                            border=ft.Border.all(3, "#4CAF50"),
+                            padding=ft.Padding(top=28, bottom=28, left=20, right=20),
+                            content=ft.Column(horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=8, controls=[
+                                ft.Text("📜", size=48),
+                                ft.Text("ANTIGUO TESTAMENTO", size=20, weight=ft.FontWeight.BOLD, color="#2E7D32", text_align=ft.TextAlign.CENTER),
+                                ft.Text("LEY TORA TANAJ", size=14, weight=ft.FontWeight.BOLD, color="#2E7D32", text_align=ft.TextAlign.CENTER),
+                            ]),
+                        ),
                     ),
-                ),
-                ft.GestureDetector(
-                    on_tap=lambda e: self._seleccionar_testamento("Nuevo"),
-                    content=ft.Container(
-                        border_radius=16, bgcolor="#FFF300",
-                        padding=ft.Padding(top=32, bottom=32, left=20, right=20),
-                        content=ft.Column(horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=8, controls=[
-                            ft.Text("✝️", size=48),
-                            ft.Text("Nuevo Testamento", size=22, weight=ft.FontWeight.BOLD, color="#B97852", text_align=ft.TextAlign.CENTER),
-                            ft.Text("Evangelios · Cartas · Apocalipsis", size=14, color="#B97852", text_align=ft.TextAlign.CENTER, opacity=0.85),
-                        ]),
+                    ft.GestureDetector(
+                        on_tap=lambda e: self._seleccionar_testamento("Nuevo"),
+                        content=ft.Container(
+                            border_radius=12,
+                            bgcolor="#FFF300",
+                            padding=ft.Padding(top=28, bottom=28, left=20, right=20),
+                            content=ft.Column(horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=8, controls=[
+                                ft.Text("📖", size=48),
+                                ft.Text("NUEVO TESTAMENTO", size=20, weight=ft.FontWeight.BOLD, color="#FF7A24", text_align=ft.TextAlign.CENTER),
+                            ]),
+                        ),
                     ),
-                ),
-            ])
+                ])
+            )
         )
 
     def _seleccionar_testamento(self, testamento: str):
