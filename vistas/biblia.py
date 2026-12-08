@@ -3747,14 +3747,14 @@ class BibliaView:
                 mouse_cursor=ft.MouseCursor.CLICK,
                 on_tap=_ir,
                 content=ft.Container(
-                    width=52, height=42,
-                    border_radius=8,
+                    width=64, height=52,
+                    border_radius=10,
                     bgcolor=color_base,
                     border=ft.Border.all(2, borde_color),
                     tooltip=f"Capítulo {num}",
                     content=ft.Text(
-                        str(num),
-                        size=15,
+                        f"C{num}",
+                        size=14,
                         weight=ft.FontWeight.BOLD,
                         color="#FFFFFF",
                         text_align=ft.TextAlign.CENTER,
@@ -3766,7 +3766,7 @@ class BibliaView:
         fila_actual = []
         for i in range(1, total_caps + 1):
             fila_actual.append(_boton_cap(i))
-            if len(fila_actual) == 10:
+            if len(fila_actual) == 7:
                 filas.append(ft.Row(spacing=8, controls=fila_actual))
                 fila_actual = []
         if fila_actual:
@@ -4595,7 +4595,8 @@ class BibliaView:
 
     def _render_versiculos_lectura(self):
         capitulo = self._capitulo_actual()
-        libro = self._libro_actual()
+
+        # Barra de navegación: GN > C1
         sub = []
         if self.libro_actual:
             abrev_libro = self._abrev_libro(self.libro_actual)
@@ -4607,69 +4608,33 @@ class BibliaView:
         color_base = "#4CAF50" if self.testamento_actual == "Antiguo" else "#FF7A24"
         color_borde = "#2E7D32" if self.testamento_actual == "Antiguo" else "#C75000"
 
-        # --- Cuadrícula de CAPÍTULOS (para navegar entre capítulos sin volver atrás) ---
-        if libro:
-            total_caps = len(libro["capitulos"])
-
-            def _boton_cap(num):
-                activo = num == self.capitulo_actual
-                def _ir(e):
-                    self.ir_a_capitulo(num)
-                return ft.GestureDetector(
-                    mouse_cursor=ft.MouseCursor.CLICK,
-                    on_tap=_ir,
-                    content=ft.Container(
-                        width=48, height=38,
-                        border_radius=7,
-                        bgcolor=color_borde if activo else color_base,
-                        border=ft.Border.all(2, color_borde),
-                        tooltip=f"Capítulo {num}",
-                        content=ft.Text(
-                            str(num),
-                            size=14,
-                            weight=ft.FontWeight.BOLD,
-                            color="#FFFFFF",
-                            text_align=ft.TextAlign.CENTER,
-                        ),
-                    ),
-                )
-
-            filas_c = []
-            fila_c = []
-            for i in range(1, total_caps + 1):
-                fila_c.append(_boton_cap(i))
-                if len(fila_c) == 10:
-                    filas_c.append(ft.Row(spacing=6, controls=fila_c))
-                    fila_c = []
-            if fila_c:
-                filas_c.append(ft.Row(spacing=6, controls=fila_c))
-
-            self.panel_lectura.controls.append(
-                ft.Container(
-                    padding=ft.Padding(top=4, bottom=4, left=4, right=4),
-                    content=ft.Column(spacing=6, controls=filas_c),
-                )
-            )
-
-        # --- Cuadrícula de VERSÍCULOS ---
+        # --- Cuadrícula de VERSÍCULOS (cajitas numeradas) ---
         if capitulo:
             total_vers = len(capitulo)
 
+            verso_activo = None
+            if self.ultimo_verso_accionado:
+                try:
+                    verso_activo = int(self.ultimo_verso_accionado.split("_")[-1])
+                except (ValueError, IndexError):
+                    verso_activo = None
+
             def _boton_vers(num):
+                activo = num == verso_activo
                 def _ir(e):
                     self._ir_a_versiculo_directo(num)
                 return ft.GestureDetector(
                     mouse_cursor=ft.MouseCursor.CLICK,
                     on_tap=_ir,
                     content=ft.Container(
-                        width=44, height=36,
-                        border_radius=6,
-                        bgcolor=color_base,
+                        width=52, height=42,
+                        border_radius=8,
+                        bgcolor=color_borde if activo else color_base,
                         border=ft.Border.all(2, color_borde),
                         tooltip=f"Versículo {num}",
                         content=ft.Text(
                             str(num),
-                            size=13,
+                            size=14,
                             weight=ft.FontWeight.BOLD,
                             color="#FFFFFF",
                             text_align=ft.TextAlign.CENTER,
@@ -4681,88 +4646,49 @@ class BibliaView:
             fila_v = []
             for v in range(1, total_vers + 1):
                 fila_v.append(_boton_vers(v))
-                if len(fila_v) == 10:
-                    filas_v.append(ft.Row(spacing=6, controls=fila_v))
+                if len(fila_v) == 8:
+                    filas_v.append(ft.Row(spacing=8, controls=fila_v))
                     fila_v = []
             if fila_v:
-                filas_v.append(ft.Row(spacing=6, controls=fila_v))
+                filas_v.append(ft.Row(spacing=8, controls=fila_v))
 
             self.panel_lectura.controls.append(
                 ft.Container(
                     padding=ft.Padding(top=8, bottom=8, left=4, right=4),
-                    content=ft.Column(spacing=6, controls=filas_v),
+                    content=ft.Column(spacing=8, controls=filas_v),
                 )
             )
 
-        # --- Texto del capítulo: solo si el usuario ya seleccionó un versículo ---
-        if not self.ultimo_verso_accionado:
-            return
-
-        parrafos = BibliaService.obtener_parrafos(self.libro_actual, self.capitulo_actual)
-
-        if not parrafos:
-            parrafos = [
-                {
-                    "tipo": "parrafo",
-                    "segmentos": [
-                        {"versiculo": indice, "texto": texto}
-                        for indice, texto in enumerate(capitulo, start=1)
-                    ],
-                }
-            ]
-
-        movil = self.responsive.is_mobile()
-        bloques = [
-            self._control_bloque_lectura(
-                bloque,
-                indice_bloque=indice_bloque,
-                libro_nombre=self.libro_actual,
-                capitulo_numero=self.capitulo_actual,
-            )
-            for indice_bloque, bloque in enumerate(parrafos)
-        ]
-        bloques = [bloque for bloque in bloques if bloque is not None]
-
-        titulo_libro = ft.Text(
-            self.libro_actual or "",
-            size=self.tamano_fuente_lectura + (6 if movil else 8),
-            weight=ft.FontWeight.BOLD,
-            color=self._texto_color(
-                self.resaltados.get(self._clave_libro(self.libro_actual)),
-                ft.Colors.BLACK,
-            ),
-            font_family=FUENTE_LECTURA_BIBLIA,
-        )
-        self._registrar_control_tamano_lectura(
-            titulo_libro,
-            lambda control=titulo_libro, extra=6 if movil else 8: setattr(
-                control, "size", self.tamano_fuente_lectura + extra
-            ),
-        )
-        self.panel_lectura.controls.append(
-            ft.Container(
-                padding=ft.Padding(left=0, top=0, right=0, bottom=10),
-                border=ft.Border(bottom=ft.BorderSide(1, "#E8E8EA")),
-                content=ft.Column(
-                    tight=True,
-                    spacing=2,
-                    controls=[
-                        self._encabezado_libro_lectura(
-                            self.libro_actual,
-                            titulo_libro,
+            # --- Texto del versículo seleccionado ---
+            if verso_activo and 1 <= verso_activo <= len(capitulo):
+                texto_verso = capitulo[verso_activo - 1]
+                ref = ft.Text(
+                    f"{self.libro_actual or ''} {self.capitulo_actual}:{verso_activo}",
+                    size=13,
+                    weight=ft.FontWeight.BOLD,
+                    color=color_borde,
+                )
+                cuerpo = ft.Text(
+                    texto_verso if isinstance(texto_verso, str) else str(texto_verso),
+                    size=self.tamano_fuente_lectura,
+                    color=ft.Colors.BLACK,
+                    font_family=FUENTE_LECTURA_BIBLIA,
+                )
+                self._registrar_control_tamano_lectura(
+                    cuerpo,
+                    lambda control=cuerpo: setattr(control, "size", self.tamano_fuente_lectura),
+                )
+                self.panel_lectura.controls.append(
+                    ft.Container(
+                        padding=ft.Padding(top=16, bottom=16, left=12, right=12),
+                        border_radius=10,
+                        border=ft.Border.all(2, color_borde),
+                        content=ft.Column(
+                            spacing=6,
+                            controls=[ref, cuerpo],
                         ),
-                        self._titulo_capitulo_lectura(
-                            self.libro_actual,
-                            self.capitulo_actual,
-                            self.tamano_fuente_lectura + (4 if movil else 6),
-                        ),
-                    ],
-                ),
-            )
-        )
-
-        # La lectura de capítulos se mantiene siempre en una sola columna.
-        self.panel_lectura.controls.extend(bloques)
+                    )
+                )
 
     def _render_libro_completo_lectura(self):
         libro = self._libro_actual()
