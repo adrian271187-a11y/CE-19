@@ -190,7 +190,7 @@ SECCIONES_NUEVO = {
         "subtitulo": "Apocalipsis",
         "color_fondo": "#F01824",
         "color_texto": "#FFFFFF",
-        "icono": "🔮",
+        "icono": "📜",
     },
 }
 LIBROS_PALABRAS_CORDERO = {"mateo", "marcos", "lucas", "juan", "apocalipsis"}
@@ -3378,11 +3378,13 @@ class BibliaView:
                             expand=True,
                             border_radius=12,
                             bgcolor="#FFF300",
+                            border=ft.Border.all(3, "#FFC107"),
                             padding=ft.Padding(top=20, bottom=20, left=12, right=12),
                             tooltip="Ir al Nuevo Testamento",
                             content=ft.Column(horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=8, controls=[
                                 ft.Image(src="biblia_nuevo_testamento.jpg", width=90, height=90, fit="contain"),
                                 ft.Text("NUEVO TESTAMENTO", size=14, weight=ft.FontWeight.BOLD, color="#FF7A24", text_align=ft.TextAlign.CENTER),
+                                ft.Text("EVANGELIOS Y CARTAS", size=11, weight=ft.FontWeight.BOLD, color="#FF7A24", text_align=ft.TextAlign.CENTER),
                             ]),
                         ),
                     ),
