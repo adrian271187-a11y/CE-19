@@ -4676,7 +4676,6 @@ class BibliaView:
                             self.capitulo_actual,
                             self.tamano_fuente_lectura + (4 if movil else 6),
                         ),
-                        self._barra_rapida_capitulos(),
                     ],
                 ),
             )
