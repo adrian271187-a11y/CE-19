@@ -3497,6 +3497,15 @@ class BibliaView:
         self._guardar_ultima_lectura()
         self._refrescar_lectura_actual()
 
+    def _ir_a_versiculo_directo(self, numero_versiculo: int):
+        """Desplaza el panel de lectura hasta el versículo indicado."""
+        if not self.libro_actual or not self.capitulo_actual:
+            return
+        clave = f"{self.libro_actual}_{self.capitulo_actual}_{numero_versiculo}"
+        self.verso_seleccionado = clave
+        self.ultimo_verso_accionado = clave
+        self._refrescar_lectura_actual()
+
     def _barra_navegacion(self, sub_migas=None):
         """Barra superior con [🟩] tabs-sección [🟨] y migas opcionales debajo."""
         es_at = self.testamento_actual == "Antiguo"
@@ -3701,35 +3710,55 @@ class BibliaView:
             ),
         )
 
+    def _abrev_libro(self, nombre: str) -> str:
+        """Devuelve la abreviatura corta del libro (ej: 'Génesis' → 'GN')."""
+        aliases = ABREVIATURAS_LIBROS.get(nombre, ())
+        if aliases:
+            return aliases[0].upper()
+        return nombre[:2].upper()
+
     def _render_capitulos(self):
         libro = self._libro_actual()
 
         if not libro:
             return
 
-        self.panel_lectura.controls.append(self._barra_navegacion(sub_migas=[(libro["nombre"], None)]))
+        abrev = self._abrev_libro(libro["nombre"])
+        self.panel_lectura.controls.append(
+            self._barra_navegacion(sub_migas=[(abrev, None)])
+        )
 
         self.panel_lectura.controls.append(self._encabezado_libro_capitulos(libro))
 
-        self.panel_lectura.controls.append(
-            ft.ElevatedButton(
-                "Leer libro completo",
-                icon=ft.Icons.ARTICLE,
-                on_click=lambda e: self.ir_a_libro_completo(libro["nombre"]),
+        total_caps = len(libro["capitulos"])
+        color_base = "#4CAF50" if self.testamento_actual == "Antiguo" else "#FF7A24"
+
+        botones = []
+        for indice in range(1, total_caps + 1):
+            botones.append(
+                ft.GestureDetector(
+                    on_tap=lambda e, c=indice: self.ir_a_capitulo(c),
+                    content=ft.Container(
+                        width=52, height=42,
+                        border_radius=8,
+                        bgcolor=color_base,
+                        border=ft.Border.all(2, "#2E7D32" if self.testamento_actual == "Antiguo" else "#C75000"),
+                        tooltip=f"Capítulo {indice}",
+                        content=ft.Text(
+                            str(indice),
+                            size=15,
+                            weight=ft.FontWeight.BOLD,
+                            color="#FFFFFF",
+                            text_align=ft.TextAlign.CENTER,
+                        ),
+                    ),
+                )
             )
-        )
 
         self.panel_lectura.controls.append(
-            ft.Column(
-                tight=True,
-                spacing=8,
-                controls=[
-                    self._tarjeta_capitulo_lista(
-                        libro["nombre"],
-                        indice,
-                    )
-                    for indice in range(1, len(libro["capitulos"]) + 1)
-                ],
+            ft.Container(
+                padding=ft.Padding(top=8, bottom=8, left=4, right=4),
+                content=ft.Row(wrap=True, spacing=8, run_spacing=8, controls=botones),
             )
         )
 
@@ -4551,10 +4580,44 @@ class BibliaView:
         capitulo = self._capitulo_actual()
         sub = []
         if self.libro_actual:
-            sub.append((self.libro_actual, self._ir_a_capitulos))
+            abrev_libro = self._abrev_libro(self.libro_actual)
+            sub.append((abrev_libro, self._ir_a_capitulos))
         if self.capitulo_actual:
-            sub.append((f"Cap {self.capitulo_actual}", None))
+            sub.append((f"C{self.capitulo_actual}", None))
         self.panel_lectura.controls.append(self._barra_navegacion(sub_migas=sub if sub else None))
+
+        # Grid de números de versículos
+        if capitulo:
+            total_vers = len(capitulo)
+            color_base = "#4CAF50" if self.testamento_actual == "Antiguo" else "#FF7A24"
+            color_borde = "#2E7D32" if self.testamento_actual == "Antiguo" else "#C75000"
+            botones_vers = []
+            for v in range(1, total_vers + 1):
+                botones_vers.append(
+                    ft.GestureDetector(
+                        on_tap=lambda e, vn=v: self._ir_a_versiculo_directo(vn),
+                        content=ft.Container(
+                            width=44, height=36,
+                            border_radius=6,
+                            bgcolor=color_base,
+                            border=ft.Border.all(2, color_borde),
+                            tooltip=f"Versículo {v}",
+                            content=ft.Text(
+                                str(v),
+                                size=13,
+                                weight=ft.FontWeight.BOLD,
+                                color="#FFFFFF",
+                                text_align=ft.TextAlign.CENTER,
+                            ),
+                        ),
+                    )
+                )
+            self.panel_lectura.controls.append(
+                ft.Container(
+                    padding=ft.Padding(top=4, bottom=8, left=4, right=4),
+                    content=ft.Row(wrap=True, spacing=6, run_spacing=6, controls=botones_vers),
+                )
+            )
         parrafos = BibliaService.obtener_parrafos(self.libro_actual, self.capitulo_actual)
 
         if not parrafos:
