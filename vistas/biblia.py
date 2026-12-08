@@ -3364,7 +3364,7 @@ class BibliaView:
                             border=ft.Border.all(3, "#4CAF50"),
                             padding=ft.Padding(top=28, bottom=28, left=20, right=20),
                             content=ft.Column(horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=8, controls=[
-                                ft.Image(src="assets/biblia_antiguo_testamento.jpg", width=120, height=120, fit=ft.ImageFit.CONTAIN),
+                                ft.Image(src="assets/biblia_antiguo_testamento.jpg", width=120, height=120, fit="contain"),
                                 ft.Text("ANTIGUO TESTAMENTO", size=20, weight=ft.FontWeight.BOLD, color="#2E7D32", text_align=ft.TextAlign.CENTER),
                                 ft.Text("LEY TORA TANAJ", size=14, weight=ft.FontWeight.BOLD, color="#2E7D32", text_align=ft.TextAlign.CENTER),
                             ]),
@@ -3377,7 +3377,7 @@ class BibliaView:
                             bgcolor="#FFF300",
                             padding=ft.Padding(top=28, bottom=28, left=20, right=20),
                             content=ft.Column(horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=8, controls=[
-                                ft.Image(src="assets/biblia_nuevo_testamento.jpg", width=120, height=120, fit=ft.ImageFit.CONTAIN),
+                                ft.Image(src="assets/biblia_nuevo_testamento.jpg", width=120, height=120, fit="contain"),
                                 ft.Text("NUEVO TESTAMENTO", size=20, weight=ft.FontWeight.BOLD, color="#FF7A24", text_align=ft.TextAlign.CENTER),
                             ]),
                         ),
@@ -3397,12 +3397,9 @@ class BibliaView:
         es_antiguo = self.testamento_actual == "Antiguo"
         titulo_header = "Antiguo Testamento" if es_antiguo else "Nuevo Testamento"
         secciones = SECCIONES_ANTIGUO if es_antiguo else SECCIONES_NUEVO
-        self.panel_lectura.controls.append(
-            ft.Row(controls=[
-                ft.IconButton(icon=ft.Icons.ARROW_BACK, icon_color="#B97852", on_click=lambda e: self._volver_a_testamentos()),
-                ft.Text(titulo_header, size=18, weight=ft.FontWeight.BOLD, color="#B97852"),
-            ])
-        )
+        es_at = self.testamento_actual == "Antiguo"
+        label_test = "ANTIGUO TESTAMENTO / TANAJ" if es_at else "NUEVO TESTAMENTO"
+        self.panel_lectura.controls.append(self._barra_navegacion())
         controles = []
         for nombre_seccion, datos in secciones.items():
             controles.append(
@@ -3443,6 +3440,122 @@ class BibliaView:
         self._guardar_ultima_lectura()
         self._refrescar_lectura_actual()
 
+
+    # ── Tabs de secciones (abreviaciones) ──────────────────────────────────
+    TABS_AT = {"Tora": "T", "Profetas": "N", "Escritos": "J"}
+    TABS_NT = {"Evangelios": "Ev", "Históricos": "Hi", "Epístolas": "Ep", "Proféticos": "Ap"}
+
+    def _ir_a_at(self, e=None):
+        self.testamento_actual = "Antiguo"
+        self.seccion_actual = None
+        self.modo_vista = "Secciones"
+        self._guardar_ultima_lectura()
+        self._refrescar_lectura_actual()
+
+    def _ir_a_nt(self, e=None):
+        self.testamento_actual = "Nuevo"
+        self.seccion_actual = None
+        self.modo_vista = "Secciones"
+        self._guardar_ultima_lectura()
+        self._refrescar_lectura_actual()
+
+    def _ir_a_seccion(self, seccion: str, e=None):
+        self.seccion_actual = seccion
+        self.modo_vista = "Libros"
+        self._guardar_ultima_lectura()
+        self._refrescar_lectura_actual()
+
+    def _ir_a_libros(self, e=None):
+        self.modo_vista = "Libros"
+        self._guardar_ultima_lectura()
+        self._refrescar_lectura_actual()
+
+    def _ir_a_capitulos(self, e=None):
+        self.modo_vista = "Capitulos"
+        self._guardar_ultima_lectura()
+        self._refrescar_lectura_actual()
+
+    def _barra_navegacion(self, sub_migas=None):
+        """Barra superior con [🟩] tabs-sección [🟨] y migas opcionales debajo."""
+        es_at = self.testamento_actual == "Antiguo"
+        tabs_map = self.TABS_AT if es_at else self.TABS_NT
+        color_btn_at = "#4CAF50"
+        color_borde_at = "#2E7D32"
+
+        # Tabs de sección
+        tabs = []
+        for nombre_sec, abrev in tabs_map.items():
+            activo = self.seccion_actual == nombre_sec
+            tabs.append(
+                ft.GestureDetector(
+                    on_tap=lambda e, s=nombre_sec: self._ir_a_seccion(s),
+                    content=ft.Container(
+                        padding=ft.Padding(top=4, bottom=4, left=8, right=8),
+                        border_radius=6,
+                        bgcolor=color_btn_at if activo else "#E8F5E9",
+                        border=ft.Border.all(2, color_borde_at),
+                        content=ft.Text(
+                            abrev,
+                            size=13,
+                            weight=ft.FontWeight.BOLD,
+                            color="#FFFFFF" if activo else color_borde_at,
+                        ),
+                    ),
+                )
+            )
+
+        fila_tabs = ft.Row(
+            controls=[
+                ft.GestureDetector(
+                    on_tap=self._ir_a_at,
+                    content=ft.Container(
+                        width=26, height=26, border_radius=5,
+                        bgcolor=color_btn_at,
+                        border=ft.Border.all(2, color_borde_at),
+                    )
+                ),
+                ft.Row(controls=tabs, spacing=4, expand=True),
+                ft.GestureDetector(
+                    on_tap=self._ir_a_nt,
+                    content=ft.Container(
+                        width=26, height=26, border_radius=5,
+                        bgcolor="#FFF300",
+                        border=ft.Border.all(2, "#FF7A24"),
+                    )
+                ),
+            ],
+            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+            vertical_alignment=ft.CrossAxisAlignment.CENTER,
+        )
+
+        controles = [fila_tabs]
+
+        # Migas de pan debajo de los tabs (libro > cap)
+        if sub_migas:
+            migas_row = []
+            for i, (texto, accion) in enumerate(sub_migas):
+                if accion:
+                    migas_row.append(
+                        ft.TextButton(texto, on_click=accion,
+                            style=ft.ButtonStyle(
+                                color="#2E7D32",
+                                padding=ft.Padding(top=0, bottom=0, left=2, right=2)
+                            ))
+                    )
+                else:
+                    migas_row.append(ft.Text(texto, size=12, weight=ft.FontWeight.BOLD, color="#444"))
+                if i < len(sub_migas) - 1:
+                    migas_row.append(ft.Text(" › ", size=12, color="#888"))
+            controles.append(ft.Row(controls=migas_row, spacing=0))
+
+        return ft.Container(
+            border=ft.Border.all(2, "#FF7A24"),
+            border_radius=8,
+            margin=ft.Margin(bottom=10, top=0, left=0, right=0),
+            padding=ft.Padding(top=6, bottom=6, left=8, right=8),
+            content=ft.Column(controls=controles, spacing=4),
+        )
+
     def _render_libros(self):
         secciones_map = SECCIONES_ANTIGUO if self.testamento_actual == "Antiguo" else SECCIONES_NUEVO
         nombres_filtro = None
@@ -3460,12 +3573,7 @@ class BibliaView:
         if self.seccion_actual:
             titulo = secciones_map.get(self.seccion_actual, {}).get("titulo", titulo)
 
-        self.panel_lectura.controls.append(
-            ft.Row(controls=[
-                ft.IconButton(icon=ft.Icons.ARROW_BACK, icon_color="#B97852", on_click=lambda e: self._volver_desde_libros()),
-                ft.Text(titulo, size=16, weight=ft.FontWeight.BOLD, color="#B97852"),
-            ])
-        )
+        self.panel_lectura.controls.append(self._barra_navegacion())
         self.panel_lectura.controls.append(
             ft.Row(wrap=True, spacing=8, run_spacing=8, controls=[
                 self._tarjeta_libro(libro) for libro in libros_visibles
@@ -3563,6 +3671,8 @@ class BibliaView:
 
         if not libro:
             return
+
+        self.panel_lectura.controls.append(self._barra_navegacion(sub_migas=[(libro["nombre"], None)]))
 
         self.panel_lectura.controls.append(self._encabezado_libro_capitulos(libro))
 
@@ -4404,6 +4514,12 @@ class BibliaView:
 
     def _render_versiculos_lectura(self):
         capitulo = self._capitulo_actual()
+        sub = []
+        if self.libro_actual:
+            sub.append((self.libro_actual, self._ir_a_capitulos))
+        if self.capitulo_actual:
+            sub.append((f"Cap {self.capitulo_actual}", None))
+        self.panel_lectura.controls.append(self._barra_navegacion(sub_migas=sub if sub else None))
         parrafos = BibliaService.obtener_parrafos(self.libro_actual, self.capitulo_actual)
 
         if not parrafos:
