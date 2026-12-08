@@ -4595,6 +4595,7 @@ class BibliaView:
 
     def _render_versiculos_lectura(self):
         capitulo = self._capitulo_actual()
+        libro = self._libro_actual()
         sub = []
         if self.libro_actual:
             abrev_libro = self._abrev_libro(self.libro_actual)
@@ -4603,11 +4604,56 @@ class BibliaView:
             sub.append((f"C{self.capitulo_actual}", None))
         self.panel_lectura.controls.append(self._barra_navegacion(sub_migas=sub if sub else None))
 
-        # Grid de números de versículos
+        color_base = "#4CAF50" if self.testamento_actual == "Antiguo" else "#FF7A24"
+        color_borde = "#2E7D32" if self.testamento_actual == "Antiguo" else "#C75000"
+
+        # --- Cuadrícula de CAPÍTULOS (para navegar entre capítulos sin volver atrás) ---
+        if libro:
+            total_caps = len(libro["capitulos"])
+
+            def _boton_cap(num):
+                activo = num == self.capitulo_actual
+                def _ir(e):
+                    self.ir_a_capitulo(num)
+                return ft.GestureDetector(
+                    mouse_cursor=ft.MouseCursor.CLICK,
+                    on_tap=_ir,
+                    content=ft.Container(
+                        width=48, height=38,
+                        border_radius=7,
+                        bgcolor=color_borde if activo else color_base,
+                        border=ft.Border.all(2, color_borde),
+                        tooltip=f"Capítulo {num}",
+                        content=ft.Text(
+                            str(num),
+                            size=14,
+                            weight=ft.FontWeight.BOLD,
+                            color="#FFFFFF",
+                            text_align=ft.TextAlign.CENTER,
+                        ),
+                    ),
+                )
+
+            filas_c = []
+            fila_c = []
+            for i in range(1, total_caps + 1):
+                fila_c.append(_boton_cap(i))
+                if len(fila_c) == 10:
+                    filas_c.append(ft.Row(spacing=6, controls=fila_c))
+                    fila_c = []
+            if fila_c:
+                filas_c.append(ft.Row(spacing=6, controls=fila_c))
+
+            self.panel_lectura.controls.append(
+                ft.Container(
+                    padding=ft.Padding(top=4, bottom=4, left=4, right=4),
+                    content=ft.Column(spacing=6, controls=filas_c),
+                )
+            )
+
+        # --- Cuadrícula de VERSÍCULOS ---
         if capitulo:
             total_vers = len(capitulo)
-            color_base = "#4CAF50" if self.testamento_actual == "Antiguo" else "#FF7A24"
-            color_borde = "#2E7D32" if self.testamento_actual == "Antiguo" else "#C75000"
 
             def _boton_vers(num):
                 def _ir(e):
@@ -4643,10 +4689,15 @@ class BibliaView:
 
             self.panel_lectura.controls.append(
                 ft.Container(
-                    padding=ft.Padding(top=4, bottom=8, left=4, right=4),
+                    padding=ft.Padding(top=8, bottom=8, left=4, right=4),
                     content=ft.Column(spacing=6, controls=filas_v),
                 )
             )
+
+        # --- Texto del capítulo: solo si el usuario ya seleccionó un versículo ---
+        if not self.ultimo_verso_accionado:
+            return
+
         parrafos = BibliaService.obtener_parrafos(self.libro_actual, self.capitulo_actual)
 
         if not parrafos:
@@ -4710,7 +4761,7 @@ class BibliaView:
             )
         )
 
-        # La lectura de capitulos se mantiene siempre en una sola columna.
+        # La lectura de capítulos se mantiene siempre en una sola columna.
         self.panel_lectura.controls.extend(bloques)
 
     def _render_libro_completo_lectura(self):
