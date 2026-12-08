@@ -3359,7 +3359,7 @@ class BibliaView:
                     on_tap=lambda e: self._seleccionar_testamento("Antiguo"),
                     content=ft.Container(
                         border_radius=16, bgcolor="#24AE52",
-                        padding=ft.padding.only(top=32, bottom=32, left=20, right=20),
+                        padding=ft.Padding(top=32, bottom=32, left=20, right=20),
                         content=ft.Column(horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=8, controls=[
                             ft.Text("📜", size=48),
                             ft.Text("Antiguo Testamento", size=22, weight=ft.FontWeight.BOLD, color="#FFFFFF", text_align=ft.TextAlign.CENTER),
@@ -3371,7 +3371,7 @@ class BibliaView:
                     on_tap=lambda e: self._seleccionar_testamento("Nuevo"),
                     content=ft.Container(
                         border_radius=16, bgcolor="#FFF300",
-                        padding=ft.padding.only(top=32, bottom=32, left=20, right=20),
+                        padding=ft.Padding(top=32, bottom=32, left=20, right=20),
                         content=ft.Column(horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=8, controls=[
                             ft.Text("✝️", size=48),
                             ft.Text("Nuevo Testamento", size=22, weight=ft.FontWeight.BOLD, color="#B97852", text_align=ft.TextAlign.CENTER),
@@ -3406,7 +3406,7 @@ class BibliaView:
                     on_tap=lambda e, n=nombre_seccion: self._seleccionar_seccion(n),
                     content=ft.Container(
                         border_radius=16, bgcolor=datos["color_fondo"],
-                        padding=ft.padding.only(top=28, bottom=28, left=20, right=20),
+                        padding=ft.Padding(top=28, bottom=28, left=20, right=20),
                         content=ft.Column(horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=6, controls=[
                             ft.Text(datos["icono"], size=40),
                             ft.Text(datos["titulo"], size=18, weight=ft.FontWeight.BOLD, color=datos["color_texto"], text_align=ft.TextAlign.CENTER),
