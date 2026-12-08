@@ -3372,7 +3372,7 @@ class BibliaView:
                         content=ft.Container(
                             border_radius=16,
                             bgcolor="#24AE52",
-                            padding=ft.padding.symmetric(vertical=32, horizontal=20),
+                            padding=ft.Padding(top=32, bottom=32, left=20, right=20),
                             content=ft.Column(
                                 horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                                 spacing=8,
@@ -3402,7 +3402,7 @@ class BibliaView:
                         content=ft.Container(
                             border_radius=16,
                             bgcolor="#FFF300",
-                            padding=ft.padding.symmetric(vertical=32, horizontal=20),
+                            padding=ft.Padding(top=32, bottom=32, left=20, right=20),
                             content=ft.Column(
                                 horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                                 spacing=8,
@@ -3471,7 +3471,7 @@ class BibliaView:
                     content=ft.Container(
                         border_radius=16,
                         bgcolor=datos_seccion["color_fondo"],
-                        padding=ft.padding.symmetric(vertical=28, horizontal=20),
+                        padding=ft.Padding(top=28, bottom=28, left=20, right=20),
                         content=ft.Column(
                             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                             spacing=6,
