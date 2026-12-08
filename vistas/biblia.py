@@ -3364,7 +3364,7 @@ class BibliaView:
                             border=ft.Border.all(3, "#4CAF50"),
                             padding=ft.Padding(top=28, bottom=28, left=20, right=20),
                             content=ft.Column(horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=8, controls=[
-                                ft.Text("📜", size=48),
+                                ft.Image(src="assets/biblia_antiguo_testamento.jpg", width=120, height=120, fit=ft.ImageFit.CONTAIN),
                                 ft.Text("ANTIGUO TESTAMENTO", size=20, weight=ft.FontWeight.BOLD, color="#2E7D32", text_align=ft.TextAlign.CENTER),
                                 ft.Text("LEY TORA TANAJ", size=14, weight=ft.FontWeight.BOLD, color="#2E7D32", text_align=ft.TextAlign.CENTER),
                             ]),
@@ -3377,7 +3377,7 @@ class BibliaView:
                             bgcolor="#FFF300",
                             padding=ft.Padding(top=28, bottom=28, left=20, right=20),
                             content=ft.Column(horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=8, controls=[
-                                ft.Text("📖", size=48),
+                                ft.Image(src="assets/biblia_nuevo_testamento.jpg", width=120, height=120, fit=ft.ImageFit.CONTAIN),
                                 ft.Text("NUEVO TESTAMENTO", size=20, weight=ft.FontWeight.BOLD, color="#FF7A24", text_align=ft.TextAlign.CENTER),
                             ]),
                         ),
