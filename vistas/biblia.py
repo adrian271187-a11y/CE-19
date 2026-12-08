@@ -3733,24 +3733,23 @@ class BibliaView:
         total_caps = len(libro["capitulos"])
         color_base = "#4CAF50" if self.testamento_actual == "Antiguo" else "#FF7A24"
 
+        borde_color = "#2E7D32" if self.testamento_actual == "Antiguo" else "#C75000"
         botones = []
         for indice in range(1, total_caps + 1):
             botones.append(
-                ft.GestureDetector(
-                    on_tap=lambda e, c=indice: self.ir_a_capitulo(c),
-                    content=ft.Container(
-                        width=52, height=42,
-                        border_radius=8,
-                        bgcolor=color_base,
-                        border=ft.Border.all(2, "#2E7D32" if self.testamento_actual == "Antiguo" else "#C75000"),
-                        tooltip=f"Capítulo {indice}",
-                        content=ft.Text(
-                            str(indice),
-                            size=15,
-                            weight=ft.FontWeight.BOLD,
-                            color="#FFFFFF",
-                            text_align=ft.TextAlign.CENTER,
-                        ),
+                ft.Container(
+                    width=52, height=42,
+                    border_radius=8,
+                    bgcolor=color_base,
+                    border=ft.Border.all(2, borde_color),
+                    tooltip=f"Capítulo {indice}",
+                    on_click=lambda e, c=indice: self.ir_a_capitulo(c),
+                    content=ft.Text(
+                        str(indice),
+                        size=15,
+                        weight=ft.FontWeight.BOLD,
+                        color="#FFFFFF",
+                        text_align=ft.TextAlign.CENTER,
                     ),
                 )
             )
@@ -4594,21 +4593,19 @@ class BibliaView:
             botones_vers = []
             for v in range(1, total_vers + 1):
                 botones_vers.append(
-                    ft.GestureDetector(
-                        on_tap=lambda e, vn=v: self._ir_a_versiculo_directo(vn),
-                        content=ft.Container(
-                            width=44, height=36,
-                            border_radius=6,
-                            bgcolor=color_base,
-                            border=ft.Border.all(2, color_borde),
-                            tooltip=f"Versículo {v}",
-                            content=ft.Text(
-                                str(v),
-                                size=13,
-                                weight=ft.FontWeight.BOLD,
-                                color="#FFFFFF",
-                                text_align=ft.TextAlign.CENTER,
-                            ),
+                    ft.Container(
+                        width=44, height=36,
+                        border_radius=6,
+                        bgcolor=color_base,
+                        border=ft.Border.all(2, color_borde),
+                        tooltip=f"Versículo {v}",
+                        on_click=lambda e, vn=v: self._ir_a_versiculo_directo(vn),
+                        content=ft.Text(
+                            str(v),
+                            size=13,
+                            weight=ft.FontWeight.BOLD,
+                            color="#FFFFFF",
+                            text_align=ft.TextAlign.CENTER,
                         ),
                     )
                 )
