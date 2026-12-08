@@ -3407,17 +3407,34 @@ class BibliaView:
                     on_tap=lambda e, n=nombre_seccion: self._seleccionar_seccion(n),
                     content=ft.Container(
                         border_radius=16, bgcolor=datos["color_fondo"],
-                        padding=ft.Padding(top=28, bottom=28, left=20, right=20),
-                        content=ft.Column(horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=6, controls=[
-                            ft.Text(datos["icono"], size=40),
-                            ft.Text(datos["titulo"], size=18, weight=ft.FontWeight.BOLD, color=datos["color_texto"], text_align=ft.TextAlign.CENTER),
-                            ft.Text(datos["subtitulo"], size=13, color=datos["color_texto"], text_align=ft.TextAlign.CENTER, opacity=0.9),
-                            ft.Text(f"{len(datos['libros'])} libro{'s' if len(datos['libros']) != 1 else ''}", size=12, color=datos["color_texto"], text_align=ft.TextAlign.CENTER, opacity=0.75),
-                        ]),
+                        padding=ft.Padding(top=16, bottom=16, left=20, right=20),
+                        content=ft.Row(
+                            vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                            spacing=16,
+                            controls=[
+                                ft.Container(
+                                    width=64, height=64,
+                                    border_radius=12,
+                                    bgcolor="#00000022",
+                                    content=ft.Text(datos["icono"], size=36, text_align=ft.TextAlign.CENTER),
+                                    alignment=ft.alignment.center,
+                                ),
+                                ft.Column(
+                                    expand=True,
+                                    spacing=2,
+                                    controls=[
+                                        ft.Text(datos["titulo"], size=17, weight=ft.FontWeight.BOLD, color=datos["color_texto"]),
+                                        ft.Text(datos["subtitulo"], size=12, color=datos["color_texto"], opacity=0.85),
+                                        ft.Text(f"{len(datos['libros'])} libro{'s' if len(datos['libros']) != 1 else ''}", size=11, color=datos["color_texto"], opacity=0.7),
+                                    ],
+                                ),
+                                ft.Icon(ft.icons.CHEVRON_RIGHT, color=datos["color_texto"], opacity=0.6, size=24),
+                            ],
+                        ),
                     ),
                 )
             )
-        self.panel_lectura.controls.append(ft.Column(spacing=14, controls=controles))
+        self.panel_lectura.controls.append(ft.Column(spacing=10, controls=controles))
 
     def _seleccionar_seccion(self, seccion: str):
         self.seccion_actual = seccion
